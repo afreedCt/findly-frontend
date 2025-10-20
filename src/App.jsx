@@ -66,7 +66,7 @@ const App = () => {
           }
         />
         {/* <Route path={'/login'}  element={!user?<AuthPage isLogin/>:<UserDashboard/>}/> */}
-        <Route path={"/login"} element={<AuthPage isLogin />} />
+        <Route path={"/login"} element={!user?<AuthPage isLogin />:user.role=="admin"?<Navigate to={'/admin-dashboard'}/>:<Navigate to={'/user-dashboard'}/>} />
         <Route
           path={"/register"}
           element={!user ? <AuthPage /> : <UserDashboard />}

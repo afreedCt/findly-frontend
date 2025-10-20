@@ -17,6 +17,7 @@ const CreatePostModal = () => {
   const handleShow = () => setShow(true);
   const [user, setUser] = useState(JSON.parse(sessionStorage.getItem("user")));
   const {fetchAllPosts}=useContext(userContext)
+  const today = new Date().toISOString().split("T")[0];
 
   const [postDetails, setPostDetails] = useState({
     type: "lost",
@@ -159,6 +160,7 @@ const CreatePostModal = () => {
                       setPostDetails({ ...postDetails, date: e.target.value })
                     }
                     type="date"
+                    min={today}
                     placeholder="enter title"
                   />
                 </FloatingLabel>

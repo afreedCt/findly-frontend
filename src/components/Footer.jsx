@@ -31,9 +31,9 @@ const Footer = () => {
             <h1 className="text-center my-3 fw-bold">Links</h1>
             <div className="d-flex flex-column ">
               <Link className="text-decoration-none fs-4 fw-bold text-light mx-auto " to={'/'}>Home</Link>
-              <Link className="text-decoration-none fs-4 fw-bold text-light mx-auto " to={'/about'}>About</Link>
-              <Link className="text-decoration-none fs-4 fw-bold text-light mx-auto " to={'/contact'}>Contact</Link>
-              <Link className="text-decoration-none fs-4 fw-bold text-light mx-auto " to={'/login'}>Login</Link>
+              <Link className="text-decoration-none fs-4 fw-bold text-light mx-auto " to={'/'}>About</Link>
+              <Link className="text-decoration-none fs-4 fw-bold text-light mx-auto " to={'/'}>Contact</Link>
+              <Link className="text-decoration-none fs-4 fw-bold text-light mx-auto " to={'/'}>Login</Link>
             </div>
           </div>
           <div className="bg- w-100 mt-3">

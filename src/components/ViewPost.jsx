@@ -80,7 +80,7 @@ const ViewPost = () => {
       <UserHeader/>
     <div className="d-flex justify-content-center align-items-center min-vh-100 dashboard">
       <div
-        className="shadow-lg row w-100 container box-shadow bg-light p-3 rounded-5"
+        className="shadow-lg row w-100 container box-shadow bg-light my-3 p-3 rounded-5"
         style={{ width: "auto", minHeight: "450px" }}
       >
         <div className="col-12 col-md-8 col-lg-6 overflow-hidden d-flex flex-column align-items-center ">

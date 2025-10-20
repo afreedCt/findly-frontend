@@ -38,12 +38,12 @@ const Messages = () => {
       };
       try {
         const res = await getUserMessageAPI(reqHeader);
-        // console.log(res)
+        console.log(res)
         setMessages(res.data.messages);
         setLoading(false);
       } catch (error) {
         setLoading(false);
-        console.log("error to get user messages : ", error);
+        console.log("error to get user messages : ", error.message);
       }
     }
   };
@@ -62,8 +62,9 @@ const Messages = () => {
             authorization: `Bearer ${token}`,
           };
           const res = await updateMessageStatusAPI(msg._id, reqBody, reqHeader);
-          // console.log(res);
-          fetchUserMessages();
+          const {updatedMessage}=res.data
+          console.log(updatedMessage);
+          setMessages(prev=>[...prev.filter(item=>item._id!=msg._id),updatedMessage])
           getMessageCount();
           setLoadingId(null);
         }

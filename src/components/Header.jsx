@@ -22,7 +22,7 @@ const Header = ({ onAboutClick, onContactClick }) => {
             <span style={{ color: "blueviolet" }}>Findly</span>
           </a>
           <button
-            className="navbar-toggler"
+            className="navbar-toggler bg-info"
             type="button"
             data-bs-toggle="collapse"
             data-bs-target="#navbarColor01"
