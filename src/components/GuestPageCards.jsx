@@ -18,11 +18,6 @@ const GuestPageCards = ({ admin, post, myPost, report }) => {
   const handleClose = () => setShow(false);
   const handleShow = () => setShow(true);
 
-  // const [user, setUser] = useState({});
-  // useEffect(() => {
-  //   // setUser(JSON.parse(sessionStorage.getItem("user")));
-  // }, []);
-
   const { user, fetchAllPosts } = useContext(userContext);
 
   const handleDeletePost = async () => {
