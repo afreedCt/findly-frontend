@@ -1,10 +1,11 @@
-import React, { use, useEffect, useState } from "react";
+import React, { useEffect } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 
 import { ToastContainer } from "react-toastify";
 import Home from "./pages/Home";
 import AuthPage from "./pages/AuthPage";
 import "./bootstrap.min.zephyr.css";
+import "./theme.css";
 import ViewPost from "./components/ViewPost";
 import UserDashboard from "./pages/UserDashboard";
 import AdminDashboard from "./pages/AdminDashboard";
@@ -26,7 +27,6 @@ import AllReports from "./pages/AllReports";
 import Dashboard from "./components/Dashboard";
 import { useContext } from "react";
 import { userContext } from "./context/ContextAPI";
-import dotenv from 'dotenv'
 
 // dotenv.config()
 // import CreatePost from "./components/CreatePost";

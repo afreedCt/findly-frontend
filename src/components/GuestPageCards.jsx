@@ -2,7 +2,6 @@ import React, { useContext, useState } from "react";
 import Card from "react-bootstrap/Card";
 import Button from "react-bootstrap/Button";
 import { Link } from "react-router-dom";
-import { useEffect } from "react";
 import EditPostModal from "./EditPostModal";
 import SERVER_URL from "../server/server";
 import { userContext } from "../context/ContextAPI";
@@ -14,180 +13,93 @@ import { Spinner } from "react-bootstrap";
 const GuestPageCards = ({ admin, post, myPost, report }) => {
   const [show, setShow] = useState(false);
   const [loading, setLoading] = useState(false);
-
-  const handleClose = () => setShow(false);
-  const handleShow = () => setShow(true);
-
-  const { user, fetchAllPosts } = useContext(userContext);
+  const { fetchAllPosts } = useContext(userContext);
 
   const handleDeletePost = async () => {
     setLoading(true);
     const token = sessionStorage.getItem("token");
-    let reqHeader = {};
-    if (token) {
-      reqHeader = {
-        authorization: `Bearer ${token}`,
-      };
-    }
+    const reqHeader = token ? { authorization: `Bearer ${token}` } : {};
     try {
       const res = await deletePostAPI(post._id, reqHeader);
-      // console.log("res", res);
       toast.success(res.data.message);
-      handleClose();
+      setShow(false);
       fetchAllPosts();
-      setLoading(false);
     } catch (error) {
+      toast.error(error.message || "Could not delete this post");
+    } finally {
       setLoading(false);
-      toast.error(error.message);
-      console.log("error in deleting post : ", error.message);
     }
   };
 
   const handleRestore = async () => {
     setLoading(true);
     const token = sessionStorage.getItem("token");
-    if (token) {
-      let reqHeader = {
-        authorization: `Bearer ${token}`,
-      };
-
-      try {
-        const res = await restorePostAPI(
-          post._id,
-          { status: "active" },
-          reqHeader
-        );
-        console.log(res);
-        fetchAllPosts();
-        setLoading(false);
-      } catch (error) {
-        setLoading(false);
-        console.log("error to update post status for restore : ", error);
-      }
+    if (!token) return setLoading(false);
+    try {
+      await restorePostAPI(post._id, { status: "active" }, { authorization: `Bearer ${token}` });
+      toast.success("Post restored");
+      fetchAllPosts();
+    } catch {
+      toast.error("Could not restore this post");
+    } finally {
+      setLoading(false);
     }
   };
 
+  const location = typeof post?.location === "string"
+    ? post.location
+    : post?.location?.city || "Location not provided";
+
   return (
     <>
-      <Card
-        data-aos="fade-up"
-        style={{ width: "16rem" }}
-        className="pb-3 shadow-lg"
-      >
-        <Card.Img
-          className="p-3 rounded-5"
-          style={{ overflow: "hidden" }}
-          variant="top"
-          width={150}
-          height={200}
-          src={`${SERVER_URL}/uploads/${post?.postImage}`}
-          alt={post?.title}
-        />
+      <Card data-aos="fade-up" className="post-card">
+        <div className="post-card-media">
+          <img src={`${SERVER_URL}/uploads/${post?.postImage}`} alt={post?.title || "Posted item"} />
+          <span className={`post-status ${post?.type === "lost" ? "lost" : "found"}`}>
+            {post?.type || "post"}
+          </span>
+        </div>
         <Card.Body>
-          <Card.Title>
-            {post.title}{" "}
-            <span
-              style={{
-                fontSize: "0.8rem",
-                color: post.type === "lost" ? "red" : "green",
-              }}
-              className="fw-bold"
-            >
-              ({post.type})
-            </span>
-          </Card.Title>
-          <Card.Text>
-            📍 {post?.location}, {post?.location?.city} <br />
-            📅 {post?.date?.split("T")[0]}
-          </Card.Text>
-          <div className="d-flex justify-content-between gap-2 ">
-            {!admin && !myPost && !report && post.status == "active" && (
-              <Link className="w-100" to={`/view-post/${post._id}`}>
-                <Button className="p-2 w-100 rounded-3" variant="primary">
-                  View Details
-                </Button>
+          <Card.Title>{post?.title || "Untitled post"}</Card.Title>
+          <div className="post-card-meta">
+            <span><i className="fa-solid fa-location-dot"></i>{location}</span>
+            <span><i className="fa-regular fa-calendar"></i>{post?.date?.split("T")[0] || "Date not provided"}</span>
+          </div>
+
+          <div className="post-card-actions">
+            {!admin && !report && post?.status === "active" && (
+              <Link to={`/view-post/${post._id}`}>
+                <Button variant="primary">View post <i className="fa-solid fa-arrow-right ms-1"></i></Button>
               </Link>
             )}
-{/* 
-            {admin || post.status == "claimed" && (
-              <span className="border border-3 p-2 border-success rounded-4 text-success fw-bold">
-                {post.status}
-              </span>
-            )} */}
-            {admin && post.status == "active" && (
-              <div className="w-100">
-                {" "}
-                <EditPostModal post={post} />
+            {admin && post?.status === "active" && <div className="card-action-icon"><EditPostModal post={post} /></div>}
+            {admin && post?.status === "active" && (
+              <div onClick={() => setShow(true)} className="card-action-icon">
+                <Button className="w-100" variant="danger" aria-label="Delete post"><i className="fa-solid fa-trash"></i></Button>
               </div>
             )}
-            {admin && post.status == "active" && (
-              <div onClick={handleShow} className="w-100">
-                <Button className="p-2 rounded-3 w-100" variant="danger">
-                  <i className="fa-solid fa-trash"></i>
-                </Button>
+            {admin && post?.status === "removed" && (
+              <div>
+                {loading ? <div className="d-flex justify-content-center"><Spinner animation="border" variant="primary" /></div> : <Button className="w-100" onClick={handleRestore}>Restore post</Button>}
               </div>
             )}
-            {admin && post.status == "removed" && (
-              <div onClick={handleRestore} className="w-100">
-                {loading ? (
-                  <div className="d-flex justify-content-center">
-                    <Spinner animation="border" variant="primary" />
-                  </div>
-                ) : (
-                  <Button className="p-2 rounded-3 w-100" variant="info">
-                    <i className="fa-solid fa-rotate-left"></i>
-                  </Button>
-                )}
-              </div>
-            )}
-
+            {myPost && <div className="card-action-icon"><EditPostModal post={post} /></div>}
             {myPost && (
-              <div className="w-100">
-                {" "}
-                <EditPostModal post={post} />
-              </div>
-            )}
-            {myPost && (
-              <div onClick={handleShow} className="w-100">
-                <Button className="p-2 rounded-3 w-100" variant="danger">
-                  <i className="fa-solid fa-trash"></i>
-                </Button>
+              <div onClick={() => setShow(true)} className="card-action-icon">
+                <Button className="w-100" variant="danger" aria-label="Delete post"><i className="fa-solid fa-trash"></i></Button>
               </div>
             )}
           </div>
-          {myPost && post?.type == "lost" && (
-            <Link
-              to={`/match-posts/${post?._id}`}
-              className="btn btn-warning w-100 mt-3"
-            >
-              Matched Posts
-            </Link>
-          )}
+          {myPost && post?.type === "lost" && <Link to={`/match-posts/${post?._id}`} className="btn btn-outline-primary w-100 mt-2">View matches</Link>}
         </Card.Body>
       </Card>
 
-      {/* delete modal */}
-      <Modal
-        show={show}
-        onHide={handleClose}
-        backdrop="static"
-        keyboard={false}
-      >
-        <Modal.Header closeButton>
-          <Modal.Title>delete Confirmation</Modal.Title>
-        </Modal.Header>
-        <Modal.Body>Do you want to delete this post?</Modal.Body>
+      <Modal show={show} onHide={() => setShow(false)} backdrop="static" keyboard={false}>
+        <Modal.Header closeButton><Modal.Title>Delete post?</Modal.Title></Modal.Header>
+        <Modal.Body>This post will no longer be visible to other users.</Modal.Body>
         <Modal.Footer>
-          <Button variant="secondary" onClick={handleClose}>
-            cancel
-          </Button>
-          {loading ? (
-            <Spinner animation="border" variant="primary" />
-          ) : (
-            <Button onClick={handleDeletePost} variant="danger">
-              yes
-            </Button>
-          )}
+          <Button variant="secondary" onClick={() => setShow(false)}>Cancel</Button>
+          {loading ? <Spinner animation="border" variant="primary" /> : <Button onClick={handleDeletePost} variant="danger">Delete</Button>}
         </Modal.Footer>
       </Modal>
     </>

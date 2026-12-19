@@ -1,28 +1,23 @@
 import React from "react";
-import { Link } from "react-router-dom";
+import { Link, NavLink } from "react-router-dom";
 import logoPic from "../assets/logo.jpg";
 
 const Header = ({ onAboutClick, onContactClick }) => {
   const user = JSON.parse(sessionStorage.getItem("user"));
   return (
-    <div className="d-flex justify-content-center">
-      <nav
-        className="navbar navbar-expand-lg glass w-75 rounded-5 "
-        data-bs-theme="dark"
-      >
+    <div>
+      <nav className="navbar navbar-expand-lg site-nav" data-bs-theme="light">
         <div className="container-fluid">
-          <a className="navbar-brand fs-3 text- fw-bold ms-3" href="/">
+          <a className="navbar-brand fs-3 fw-bold" href="/">
             <img
               src={logoPic}
-              width={50}
-              height={50}
-              className="rounded-circle me-2"
-              alt=""
+              className="brand-mark me-2"
+              alt="Findly"
             />
-            <span style={{ color: "blueviolet" }}>Findly</span>
+            <span>Findly</span>
           </a>
           <button
-            className="navbar-toggler bg-info"
+            className="navbar-toggler"
             type="button"
             data-bs-toggle="collapse"
             data-bs-target="#navbarColor01"
@@ -35,25 +30,26 @@ const Header = ({ onAboutClick, onContactClick }) => {
           <div className="collapse navbar-collapse header" id="navbarColor01">
             <ul className="navbar-nav me-auto">
               <li className="nav-item">
-                <Link
+                <NavLink
                   to={"/"}
-                  className="nav-link active text-info fw-bold fs-5"
+                  end
+                  className={({ isActive }) => `nav-link ${isActive ? "active" : ""}`}
                 >
                   Home
-                </Link>
+                </NavLink>
               </li>
               {!user && (
                 <li className="nav-item">
-                  <Link to={"/login"} class="nav-link text-info fw-bold fs-5">
+                  <NavLink to={"/login"} className={({ isActive }) => `nav-link ${isActive ? "active" : ""}`}>
                     Login
-                  </Link>
+                  </NavLink>
                 </li>
               )}
               <li onClick={onContactClick} className="nav-item">
-                <Link to={'/'} className="nav-link text-info fw-bold fs-5">Contact</Link>
+                <Link to={'/'} className="nav-link">Contact</Link>
               </li>
               <li onClick={onAboutClick} className="nav-item">
-                <Link to={"/"} className="nav-link text-info fw-bold fs-5">
+                <Link to={"/"} className="nav-link">
                   About{" "}
                 </Link>
               </li>

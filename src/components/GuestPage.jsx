@@ -1,267 +1,76 @@
-import React, { useContext, useEffect, useRef, useState } from "react";
+import React, { useContext, useRef } from "react";
 import Header from "./Header";
 import GuestPageCards from "./GuestPageCards";
-import { dummyPosts } from "../assets/assets";
 import { Link } from "react-router-dom";
 import Contact from "./Contact";
 import { userContext } from "../context/ContextAPI";
-// import AllPosts from "./AllPosts";
+
+const faqs = [
+  ["What is Findly?", "Findly is a community space for reporting lost and found items, connecting with others, and reclaiming belongings safely."],
+  ["Is this service free?", "Yes. Creating a lost or found report is completely free."],
+  ["How do I report an item?", "Create a post, add a clear photo and details such as the location and date, then publish it for the community."],
+  ["How can I claim an item?", "Open the relevant found-item post and send a claim message. The finder can then review your request."],
+  ["Is my information safe?", "Only the information needed to make a connection is shown. Sensitive information remains private."],
+];
 
 const GuestPage = () => {
   const { guestPosts } = useContext(userContext);
   const faqRef = useRef(null);
   const contactRef = useRef(null);
+  const scrollToSection = (ref) => ref.current?.scrollIntoView({ behavior: "smooth" });
 
-  const scrollToSection = (ref) => {
-    ref.current?.scrollIntoView({ behavior: "smooth" });
-  };
   return (
-    <div className="bg-light" style={{position:"relative"}}>
-      {/* <!-- Hero Section --> */}
-      <div className="gradient text-white text-center py-5 ">
-        <div className="guest-header" style={{top:"20px"}}>
-          <Header
-          onAboutClick={() => scrollToSection(faqRef)}
-          onContactClick={() => scrollToSection(contactRef)}
-        />
+    <main>
+      <div className="landing-hero">
+        <div className="guest-header">
+          <Header onAboutClick={() => scrollToSection(faqRef)} onContactClick={() => scrollToSection(contactRef)} />
         </div>
-        <h1 className="display-4 fw-bold mb-3 mt-5 " style={{position:"relative",top:"30px"}}>
-          Lost Something? Found Something?
-        </h1>
-        <p className="lead mb-4 mt-5">
-          Connect with people and recover lost items easily.
-        </p>
-        <div className="d-flex justify-content-center gap-3">
-          <Link to={"/all-posts"} className="text-decoration-none">
-            <button className="btn btn-light text-primary fw-medium px-4 py-2">
-              Report Lost
-            </button>
-          </Link>
-          <Link to={"/all-posts"} className="text-decoration-none">
-            <button className="btn btn-warning text-dark fw-medium px-4 py-2">
-              Report Found
-            </button>
-          </Link>
+        <span className="hero-eyebrow"><i className="fa-solid fa-sparkles"></i> A kinder way to reconnect</span>
+        <h1>Lost something? Let’s bring it home.</h1>
+        <p>Findly makes it simple to share lost and found items with people who want to help.</p>
+        <div className="hero-actions">
+          <Link to="/all-posts" className="btn btn-light">Browse items <i className="fa-solid fa-arrow-right ms-1"></i></Link>
+          <Link to="/register" className="btn btn-outline-light">Join Findly</Link>
         </div>
       </div>
 
-      {/* <!-- Status Section --> */}
-      <div className="py-5 bg-light">
-        <div className="container">
-          <div className="row text-center gap-3 justify-content-center">
-            <div
-              className="col-6 col-md-2 mb-4 shadow-lg p-3  "
-              data-aos="fade-up"
-            >
-              <h2 className="fw-bold text-primary ">10K+</h2>
-              <p className="text-muted mb-0 fw-bold">Active Users</p>
-            </div>
-            <div
-              className="col-6 col-md-2 mb-4 shadow-lg p-3"
-              data-aos="fade-up"
-            >
-              <h2 className="fw-bold text-primary">5K+</h2>
-              <p className="text-muted mb-0 fw-bold">Items Reported</p>
-            </div>
-            <div
-              className="col-6 col-md-2 mb-4 shadow-lg p-3"
-              data-aos="fade-up"
-            >
-              <h2 className="fw-bold text-primary">2K+</h2>
-              <p className="text-muted mb-0 fw-bold">Items Returned</p>
-            </div>
-            <div
-              className="col-6 col-md-2 mb-4 shadow-lg p-3"
-              data-aos="fade-up"
-            >
-              <h2 className="fw-bold text-primary">98%</h2>
-              <p className="text-muted mb-0 fw-bold">Claim Success Rate</p>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Latest posts */}
-      <div className="container py-3 bg-secondary">
-        <h2 className="fw-bold text-center mb-4">Latest Posts</h2>
-        <div className="d-flex flex-wrap gap-3 ms-md-0 ms-5 justify-content-center justify-content-md-start">
-          {guestPosts.slice(0, 4).map((post, index) => (
-            <GuestPageCards key={index} post={post} />
+      <section className="stats-section container">
+        <div className="stats-panel row g-0">
+          {[['10K+', 'Active users'], ['5K+', 'Items reported'], ['2K+', 'Items returned'], ['98%', 'Claim success rate']].map(([value, label]) => (
+            <div className="col-6 col-md-3 stat-card" key={label}><h2>{value}</h2><p>{label}</p></div>
           ))}
         </div>
-        <div className="d-flex justify-content-center my-3">
-          <Link to={"/all-posts"} className="btn btn-outline-primary">
-            See All Posts
-          </Link>
-        </div>
-      </div>
+      </section>
 
-      {/* <!-- FAQ Section --> */}
-      <div ref={faqRef} class="container py-3 " id="contact">
-        <h2 className="fw-bold text-center mb-4">Frequently Asked Questions</h2>
-        <div className="accordion" id="faqAccordion">
-          <div className="accordion-item">
-            <h2 className="accordion-header" id="headingOne">
-              <button
-                className="accordion-button fw-semibold"
-                type="button"
-                data-bs-toggle="collapse"
-                data-bs-target="#collapseOne"
-              >
-                What is Findly?
-              </button>
-            </h2>
-            <div
-              id="collapseOne"
-              className="accordion-collapse collapse show"
-              data-bs-parent="#faqAccordion"
-            >
-              <div className="accordion-body text-muted">
-                Findly is a platform where people can report lost and found
-                items, connect with others, and reclaim their belongings easily.
-              </div>
-            </div>
+      <section className="landing-section">
+        <div className="landing-posts">
+          <div className="section-heading">
+            <div><div className="page-kicker">Community updates</div><h2>Latest reports</h2><p>A few items that could use the community’s attention.</p></div>
+            <Link to="/all-posts" className="btn btn-outline-primary">See all posts</Link>
           </div>
-
-          <div className="accordion-item">
-            <h2 className="accordion-header" id="headingTwo">
-              <button
-                className="accordion-button fw-semibold collapsed"
-                type="button"
-                data-bs-toggle="collapse"
-                data-bs-target="#collapseTwo"
-              >
-                Is this service free?
-              </button>
-            </h2>
-            <div
-              id="collapseTwo"
-              class="accordion-collapse collapse"
-              data-bs-parent="#faqAccordion"
-            >
-              <div className="accordion-body text-muted">
-                Yes! Reporting lost or found items is completely free.
-              </div>
-            </div>
-          </div>
-          <div className="accordion-item">
-            <h2 className="accordion-header" id="headingThree">
-              <button
-                className="accordion-button fw-semibold collapsed"
-                type="button"
-                data-bs-toggle="collapse"
-                data-bs-target="#collapseThree"
-              >
-                How do I report a lost item?
-              </button>
-            </h2>
-            <div
-              id="collapseThree"
-              class="accordion-collapse collapse"
-              data-bs-parent="#faqAccordion"
-            >
-              <div className="accordion-body text-muted">
-                Go to the "Add Post" section, choose Lost, fill in the details
-                (title, description, date, location), and upload a picture if
-                available.
-              </div>
-            </div>
-          </div>
-          <div className="accordion-item">
-            <h2 className="accordion-header" id="headingFour">
-              <button
-                className="accordion-button fw-semibold collapsed"
-                type="button"
-                data-bs-toggle="collapse"
-                data-bs-target="#collapseFour"
-              >
-                How can I claim an item?
-              </button>
-            </h2>
-            <div
-              id="collapseFour"
-              className="accordion-collapse collapse"
-              data-bs-parent="#faqAccordion"
-            >
-              <div className="accordion-body text-muted">
-                Click on the item and submit a claim message. The finder will
-                review and approve/reject.
-              </div>
-            </div>
-          </div>
-          <div className="accordion-item">
-            <h2 className="accordion-header" id="headingFive">
-              <button
-                className="accordion-button fw-semibold collapsed"
-                type="button"
-                data-bs-toggle="collapse"
-                data-bs-target="#collapseFive"
-              >
-                Is my personal information safe?
-              </button>
-            </h2>
-            <div
-              id="collapseFive"
-              className="accordion-collapse collapse"
-              data-bs-parent="#faqAccordion"
-            >
-              <div className="accordion-body text-muted">
-                Yes. We only display necessary details (like username and
-                contact preference). Your sensitive data is kept private and
-                secure.
-              </div>
-            </div>
-          </div>
-          <div className="accordion-item">
-            <h2 className="accordion-header" id="headingSix">
-              <button
-                className="accordion-button fw-semibold collapsed"
-                type="button"
-                data-bs-toggle="collapse"
-                data-bs-target="#collapseSix"
-              >
-                How are fake reports handled?
-              </button>
-            </h2>
-            <div
-              id="collapseSix"
-              className="accordion-collapse collapse"
-              data-bs-parent="#faqAccordion"
-            >
-              <div className="accordion-body text-muted">
-                Users can report suspicious posts or users. Our admin team
-                reviews reports and takes necessary action, including warnings
-                or post removal.
-              </div>
-            </div>
-          </div>
-          <div className="accordion-item">
-            <h2 className="accordion-header" id="headingSeven">
-              <button
-                className="accordion-button fw-semibold collapsed"
-                type="button"
-                data-bs-toggle="collapse"
-                data-bs-target="#collapseSeven"
-              >
-                Can I use Findly on mobile?
-              </button>
-            </h2>
-            <div
-              id="collapseSeven"
-              className="accordion-collapse collapse"
-              data-bs-parent="#faqAccordion"
-            >
-              <div className="accordion-body text-muted">
-                Yes! Findly is mobile-friendly and works smoothly on any device.
-              </div>
-            </div>
+          <div className="posts-grid">
+            {guestPosts?.slice(0, 4).map((post) => <GuestPageCards key={post._id} post={post} />)}
+            {!guestPosts?.length && <div className="empty-state">No posts have been shared yet. Check back soon.</div>}
           </div>
         </div>
-      </div>
+      </section>
 
-      {/* contact */}
+      <section ref={faqRef} className="landing-section landing-section-alt">
+        <div className="container" style={{ maxWidth: "900px" }}>
+          <div className="text-center mb-4"><div className="page-kicker">Need help?</div><h2 className="fw-bold">Frequently asked questions</h2></div>
+          <div className="accordion" id="faqAccordion">
+            {faqs.map(([question, answer], index) => (
+              <div className="accordion-item" key={question}>
+                <h2 className="accordion-header"><button className={`accordion-button ${index ? "collapsed" : ""}`} type="button" data-bs-toggle="collapse" data-bs-target={`#faq-${index}`}>{question}</button></h2>
+                <div id={`faq-${index}`} className={`accordion-collapse collapse ${index ? "" : "show"}`} data-bs-parent="#faqAccordion"><div className="accordion-body text-muted">{answer}</div></div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
       <Contact contactRef={contactRef} />
-    </div>
+    </main>
   );
 };
 

@@ -137,7 +137,7 @@ const Donation = () => {
           <Spinner animation="border" variant="primary" />
         </div>
       ) : (
-        <div className="container pt-5 pb-3 ">
+        <div className="page-shell">
           <Link
             className="text-decoration-none text-dark mt-5 mx-5 w-25 h-25"
             style={{ marginRight: "", cursor: "pointer" }}
@@ -154,7 +154,7 @@ const Donation = () => {
 
           <div className="row justify-content-center">
             <div className="col-md-6">
-              <div className="card shadow p-4">
+              <div className="card donation-card p-4">
                 <form>
                   <div className="mb-3">
                     <label className="form-label fw-semibold">
@@ -198,7 +198,7 @@ const Donation = () => {
                     <button
                       type="submit"
                       onClick={handlePayment}
-                      className="btn btn-success px-5"
+                      className="btn btn-primary px-5"
                     >
                       Donate Now
                     </button>

@@ -1,8 +1,7 @@
-import React, { useContext, useEffect, useState } from "react";
+import React, { useContext } from "react";
 // import SideBar from "./SideBar";
 import UserHeader from "./UserHeader";
 import ChangeUserDataModal from "./ChangeUserDataModal";
-import uploadImage from "../assets/image-upload.png";
 import { userContext } from "../context/ContextAPI";
 import SERVER_URL from "../server/server";
 import AdminHeader from "./AdminHeader";
@@ -27,11 +26,12 @@ const Account = () => {
         <AdminHeader/>
       }
 
-      <div className="container mt-4">
-        <div className="row">
+      <div className="page-shell">
+        <div className="page-kicker">Account settings</div><h1 className="page-heading mb-4">Your profile</h1>
+        <div className="row g-4">
           {/* <!-- Profile Card --> */}
           <div className="col-md-4">
-            <div className="card shadow-sm">
+            <div className="card profile-card">
               <div className="card-body text-center">
                 <img
                   width={150}
@@ -58,7 +58,7 @@ const Account = () => {
 
           {/* <!-- Profile Info --> */}
           <div className="col-md-8">
-            <div className="card shadow-sm">
+            <div className="card content-card">
               <div className="card-header bg-primary text-white">
                 Profile Details
               </div>

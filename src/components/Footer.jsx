@@ -4,20 +4,18 @@ import { Link } from "react-router-dom";
 
 const Footer = () => {
   return (
-    <div className="d-flex justify-content-center dashboard">
-      <div className="row gradient container rounded-4" style={{}}>
-        <div className="col-md-6 bg-">
-          <h1 className="text-light my-3">
+    <footer className="site-footer">
+      <div className="footer-panel row g-4">
+        <div className="col-md-6">
+          <h2 className="text-light mb-3">
             <img
-              width={100}
-              className="rounded-circle"
-              height={100}
+              className="brand-mark me-2"
               src={logoPic}
               alt=""
             />{" "}
             Findly
-          </h1>
-          <p className="text-light">
+          </h2>
+          <p className="mb-0" style={{ color: "rgba(255,255,255,.7)", lineHeight: 1.7 }}>
             Findly is a community-driven platform that helps people reconnect
             with their lost belongings and return found items with ease. Whether
             you’ve misplaced something valuable or discovered an item that needs
@@ -26,19 +24,19 @@ const Footer = () => {
             technology to bring lost things back home.
           </p>
         </div>
-        <div className="col-md-6 text-light d-flex justify-content-center gap-2">
-          <div className=" w-100 mt-3">
-            <h1 className="text-center my-3 fw-bold">Links</h1>
+        <div className="col-md-6 text-light d-flex justify-content-center gap-4">
+          <div className="w-100">
+            <h5 className="mb-3 fw-bold">Explore</h5>
             <div className="d-flex flex-column ">
-              <Link className="text-decoration-none fs-4 fw-bold text-light mx-auto " to={'/'}>Home</Link>
-              <Link className="text-decoration-none fs-4 fw-bold text-light mx-auto " to={'/'}>About</Link>
-              <Link className="text-decoration-none fs-4 fw-bold text-light mx-auto " to={'/'}>Contact</Link>
-              <Link className="text-decoration-none fs-4 fw-bold text-light mx-auto " to={'/'}>Login</Link>
+              <Link className="text-decoration-none mb-2" to={'/'}>Home</Link>
+              <Link className="text-decoration-none mb-2" to={'/'}>About</Link>
+              <Link className="text-decoration-none mb-2" to={'/'}>Contact</Link>
+              <Link className="text-decoration-none" to={'/login'}>Login</Link>
             </div>
           </div>
-          <div className="bg- w-100 mt-3">
-             <h3 className="text-center my-3 fw-bold">Social Media</h3>
-             <div className="d-flex flex-wrap gap-3 justify-content-center">
+          <div className="w-100">
+             <h5 className="mb-3 fw-bold">Follow along</h5>
+             <div className="d-flex flex-wrap gap-3">
                 <i className="fa-brands fa-facebook fs-3"></i>
                 <i className="fa-brands fa-github fs-3"></i>
                 <i className="fa-brands fa-linkedin fs-3"></i>
@@ -46,9 +44,9 @@ const Footer = () => {
              </div>
           </div>
         </div>
-        <p className="text-center text-light my-2 fw-bold"><span className="">&copy;</span> Protected By Findly</p>
+        <p className="col-12 text-center mb-0 pt-3" style={{ color: "rgba(255,255,255,.55)", borderTop: "1px solid rgba(255,255,255,.1)" }}>&copy; {new Date().getFullYear()} Findly. Built for helpful communities.</p>
       </div>
-    </div>
+    </footer>
   );
 };
 

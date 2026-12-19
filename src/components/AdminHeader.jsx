@@ -1,9 +1,5 @@
 import React, { useContext } from "react";
-import { useState } from "react";
-import { useEffect } from "react";
-import FloatingLabel from "react-bootstrap/FloatingLabel";
-import Form from "react-bootstrap/Form";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, NavLink, useNavigate } from "react-router-dom";
 import SERVER_URL from "../server/server";
 import { userContext } from "../context/ContextAPI";
 
@@ -19,8 +15,8 @@ const AdminHeader = ({ searchBar }) => {
   };
   return (
     <div className="">
-      <nav className="navbar navbar-expand-lg bg-primary " data-bs-theme="dark">
-        <div className="container-fluid">
+      <nav className="navbar navbar-expand-lg member-nav" data-bs-theme="light">
+        <div className="container-fluid p-0">
           <Link to={'/admin-dashboard'} className="navbar-brand fs-3 fw-bold">
             Findly - Admin
           </Link>
@@ -38,31 +34,31 @@ const AdminHeader = ({ searchBar }) => {
           <div className="collapse navbar-collapse" id="navbarColor01">
             <ul className="navbar-nav me-auto">
               <li className="nav-item">
-                <a className="nav-link fs-5" href="/admin/all-posts">
+                <NavLink className={({ isActive }) => `nav-link ${isActive ? "active" : ""}`} to="/admin/all-posts">
                   All Posts
-                </a>
+                </NavLink>
               </li>
               <li className="nav-item">
-                <a className="nav-link fs-5" href="/admin/all-claims">
+                <NavLink className={({ isActive }) => `nav-link ${isActive ? "active" : ""}`} to="/admin/all-claims">
                   All Claims
-                </a>
+                </NavLink>
               </li>
               <li className="nav-item">
-                <Link className="nav-link fs-5" to={"/admin/all-users"}>
+                <NavLink className={({ isActive }) => `nav-link ${isActive ? "active" : ""}`} to="/admin/all-users">
                   All Users
-                </Link>
+                </NavLink>
               </li>
               <li className="nav-item">
-                <Link className="nav-link fs-5" to={"/admin/all-reports"}>
+                <NavLink className={({ isActive }) => `nav-link ${isActive ? "active" : ""}`} to="/admin/all-reports">
                   All Reports
-                </Link>
+                </NavLink>
               </li>
               <li className="nav-item">
-                <Link className="nav-link fs-5" to={"/admin/dashboard"}>
+                <NavLink className={({ isActive }) => `nav-link ${isActive ? "active" : ""}`} to="/admin/dashboard">
                   Dashboard
-                </Link>
+                </NavLink>
               </li>
-              <li className="nav-item dropdown d-flex justify-content- align-items-center fs-5">
+              <li className="nav-item dropdown d-flex align-items-center">
                 <a
                   className="nav-link dropdown-toggle"
                   data-bs-toggle="dropdown"

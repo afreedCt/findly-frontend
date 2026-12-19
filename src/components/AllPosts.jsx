@@ -13,38 +13,38 @@ const AllPosts = () => {
   return (
     <div className="commonBg">
       <UserHeader searchBar />
-      <div className=""> 
-        <div className=" d-flex justify-content-between align-items-center">
-          <h3
+      <div className="page-shell"> 
+        <div className="posts-toolbar">
+          <div>
+          <div className="page-kicker">Community board</div>
+          <h1
             onClick={() => setPostField("")}
             style={{ cursor: "pointer" }}
-            className="ms-4 my-3 ps-3 fw-bold"
+            className="page-heading"
           >
             All Posts
-          </h3>
+          </h1>
+          <p className="page-subtitle">Explore recent lost and found reports from your community.</p>
+          </div>
           <CreatePostModal />
         </div>
-        <div className="my-3 ms-5 gap-3 d-flex">
+        <div className="filter-pills">
           <button
             onClick={() => setPostField("lost")}
-            className={`btn btn-outline-danger bg-${
-              postField == "lost" ? "danger" : "white"
-            } text-${postField == "lost" ? "white" : "dark"} px-4`}
+            className={`btn filter-pill ${postField === "lost" ? "btn-primary" : "btn-outline-primary"}`}
           >
             lost
           </button>
           <button
             onClick={() => setPostField("found")}
-            className={`btn btn-outline-success bg-${
-              postField == "found" ? "success" : "white"
-            } text-${postField == "found" ? "white" : "dark"}`}
+            className={`btn filter-pill ${postField === "found" ? "btn-primary" : "btn-outline-primary"}`}
           >
             found
           </button>
         </div>
 
         {/* </div> */}
-        <div className="d-flex flex-wrap gap-3 ms-0 ms-md-5 justify-content-center justify-content-md-start">
+        <div className="posts-grid">
           {loading ? (
             <div className="d-flex justify-content-center w-100 h-100 align-items-center mt-5">
               <Spinner animation="border" variant="primary" />
@@ -52,7 +52,7 @@ const AllPosts = () => {
           ) : !postField ? (
             allPosts
               .filter(
-                (p, i) => p.postedBy?._id !== user._id 
+                (p) => p.postedBy?._id !== user._id 
               )
               .map((item, ind) => <GuestPageCards post={item} key={ind} />)
           ) : (
@@ -71,7 +71,7 @@ const AllPosts = () => {
                   item.status == "active"
               ).map((item, ind) => <GuestPageCards post={item} key={ind} />)
               :
-              <div className="d-flex justify-content-center w-100"><h3>No Posts </h3></div>
+              <div className="empty-state">No {postField} posts are available right now.</div>
           )}
         </div>
       </div>

@@ -1,6 +1,5 @@
 import React, { useContext } from "react";
 import UserHeader from "../components/UserHeader";
-import { dummyPosts } from "../assets/assets";
 import GuestPageCards from "../components/GuestPageCards";
 import { userContext } from "../context/ContextAPI";
 
@@ -10,11 +9,13 @@ const MyPosts = () => {
   const userPosts = allPosts.filter((p) => p.postedBy._id === user?._id);
   console.log("userPosts",userPosts);
   return (
-    <div className="commonBg pb-4">
+    <div className="commonBg">
       <UserHeader />
-      
-      <h1 className="fw-bold ms-5 my-4">My Posts</h1>
-      <div className="d-flex flex-wrap gap-3 ms-0 ms-md-5 justify-content-center justify-content-md-start">
+      <div className="page-shell">
+      <div className="page-kicker">Your reports</div>
+      <h1 className="page-heading mb-1">My Posts</h1>
+      <p className="page-subtitle mb-4">Manage the lost and found reports you have shared.</p>
+      <div className="posts-grid">
         {
           userPosts.length>0?
           (
@@ -24,10 +25,10 @@ const MyPosts = () => {
           )
           :
           (
-            <div className=" w-100"><h3 className="text-center">No posts rigth now</h3></div>
+            <div className="empty-state">You have not shared a post yet.</div>
           )
         }
-      </div>
+      </div></div>
     </div>
   );
 };

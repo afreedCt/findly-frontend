@@ -1,6 +1,5 @@
 import React, { useContext, useEffect, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
-import { dummyPosts } from "../assets/assets";
+import { useNavigate, useParams } from "react-router-dom";
 import { Button, FloatingLabel, Form, Modal, Spinner } from "react-bootstrap";
 import { toast } from "react-toastify";
 import { userContext } from "../context/ContextAPI";
@@ -13,189 +12,86 @@ import UserHeader from "./UserHeader";
 const ViewPost = () => {
   const [show, setShow] = useState(false);
   const [message, setMessage] = useState("");
-  const [loading,setLoading]=useState(false)
+  const [loading, setLoading] = useState(false);
   const { user, allPosts } = useContext(userContext);
-  const handleClose = () => {
-    setShow(false);
-    setMessage("");
-  };
-  const handleShow = () => {
-    setShow(true);
-  };
-
   const { id } = useParams();
-  const [post, setPost] = useState({});
-  // console.log("post", post);
+  const navigate = useNavigate();
+  const post = allPosts.find((item) => item._id === id);
+  const isOwner = user?._id === (post?.postedBy?._id || post?.postedBy);
+
   useEffect(() => {
-    let result = allPosts.find((item) => item._id == id);
-    if (result) {
-      setPost(result);
-    } else {
-      toast.warning("item not found");
-      navigate("/");
+    if (allPosts.length && !post) {
+      toast.warning("That item could not be found");
+      navigate("/all-posts");
     }
-  }, []);
+  }, [allPosts.length, navigate, post]);
 
   const handleSubmit = async () => {
-    setLoading(true)
-    if (message.trim() !== "") {
-      const token = sessionStorage.getItem("token");
-      let reqHeader = {};
-      if (token) {
-        reqHeader = {
-          authorization: `Bearer ${token}`,
-        };
-      }
-      try {
-        const res = await addClaimRequestAPI(
-          { postId: id, message },
-          reqHeader
-        );
-        // console.log(res);
-        toast.success("claim request success");
-        setLoading(false)
-        handleClose();
-      } catch (error) {
-        setLoading(false)
-        console.log("error to add claim request : ", error);
-      }
-    } else {
-      setLoading(false)
-      toast.warning("add a messsage");
+    if (!message.trim()) {
+      toast.warning("Please add a message with your claim");
+      return;
+    }
+    setLoading(true);
+    const token = sessionStorage.getItem("token");
+    try {
+      await addClaimRequestAPI({ postId: id, message: message.trim() }, token ? { authorization: `Bearer ${token}` } : {});
+      toast.success("Claim request sent");
+      setShow(false);
+      setMessage("");
+    } catch (error) {
+      toast.error(error.response?.data?.message || "Could not send your claim");
+    } finally {
+      setLoading(false);
     }
   };
 
-  const handleKeyDown = (e) => {
-    if (e.key == "Enter") {
-      handleSubmit();
-    }
-  };
-  const navigate = useNavigate();
+  if (!post) {
+    return <><UserHeader /><div className="detail-page"><div className="empty-state">Loading post details…</div></div></>;
+  }
 
-  const handleNav = () => {
-    navigate(-1);
-  };
   return (
     <>
-      <UserHeader/>
-    <div className="d-flex justify-content-center align-items-center min-vh-100 dashboard">
-      <div
-        className="shadow-lg row w-100 container box-shadow bg-light my-3 p-3 rounded-5"
-        style={{ width: "auto", minHeight: "450px" }}
-      >
-        <div className="col-12 col-md-8 col-lg-6 overflow-hidden d-flex flex-column align-items-center ">
-          <Link
-            className="text-decoration-none text-dark my-4"
-            style={{ marginRight: "auto", cursor: "pointer" }}
-            onClick={handleNav}
-          >
-            <i className="fa-solid fa-arrow-left ms-3 fs-2"></i>
-          </Link>
-          <img
-            className="overflow-hidden mx-2"
-            width={300}
-            height={300}
-            src={`${SERVER_URL}/uploads/${post?.postImage}`}
-            alt={post?.title}
-          />
-        </div>
-        <div className="col-12 col-md-8 col-lg-6 text-center text-md-start ps-4 d-flex flex-column pt- ">
-          {/* <div> */}
-          <ReportUser post={post} />
-
-          {/* </div>  */}
-
-          <p
-            className="text-center me-3 mt-3 px-3 rounded-3 fw-bold"
-            style={{
-              color: post?.type == "lost" ? "red" : "green",
-              border:
-                post?.type == "lost" ? "1px solid red" : "1px solid green",
-              width: "80px",
-              marginLeft: "auto",
-            }}
-          >
-            {post?.type}
-          </p>
-          <h3 className="text-center text-md-start mt-2">
-            <strong>Title : </strong>
-            {post?.title}{" "}
-          </h3>
-          <p className="text-center text-md-start mt-3">
-            <strong>Description : </strong>
-            {post?.description}
-          </p>
-          <p className="text-center text-md-start mt-3">
-            <strong>Location : </strong>
-            {post?.location}
-          </p>
-          <p className="text-center text-md-start mt-3">
-            <strong>Date : </strong>
-            {post?.date?.split("T")[0]}
-          </p>
-
-          <div className="d-flex row gap-3 mt-4">
-            {user?.id !== post?.postedBy && <ReportModal post={post} />}
-            {post?.type == "found" && user?._id !== post?.postedBy && (
-              <button
-                onClick={() => {
-                  handleShow();
-                }}
-                className="btn btn-outline-success col-md-5"
-              >
-                claim
-              </button>
-            )}
+      <UserHeader />
+      <main className="detail-page">
+        <button type="button" className="back-button" onClick={() => navigate(-1)}><i className="fa-solid fa-arrow-left"></i> Back to posts</button>
+        <section className="post-detail-card">
+          <div className="row g-0">
+            <div className="col-lg-6 detail-image-wrap">
+              <img src={`${SERVER_URL}/uploads/${post.postImage}`} alt={post.title} />
+            </div>
+            <div className="col-lg-6 detail-content">
+              <div className="detail-topline">
+                <span className={`detail-type ${post.type === "lost" ? "post-status lost" : "post-status found"}`}>{post.type} item</span>
+                {!isOwner && <ReportUser post={post} />}
+              </div>
+              <h1 className="detail-title">{post.title}</h1>
+              <p className="detail-description">{post.description}</p>
+              <div className="detail-meta">
+                <div className="detail-meta-item"><span><i className="fa-solid fa-location-dot me-1"></i>Location</span><strong>{typeof post.location === "string" ? post.location : post.location?.city}</strong></div>
+                <div className="detail-meta-item"><span><i className="fa-regular fa-calendar me-1"></i>Reported on</span><strong>{post.date?.split("T")[0]}</strong></div>
+              </div>
+              {!isOwner && <div className="detail-actions">
+                <ReportModal post={post} />
+                {post.type === "found" && <Button onClick={() => setShow(true)}>Claim this item <i className="fa-solid fa-arrow-right ms-1"></i></Button>}
+              </div>}
+            </div>
           </div>
-        </div>
-      </div>
-      <Modal
-        show={show}
-        onHide={handleClose}
-        backdrop="static"
-        keyboard={false}
-      >
-        <Modal.Header closeButton>
-          <Modal.Title>Change User Data</Modal.Title>
-        </Modal.Header>
+        </section>
+      </main>
+
+      <Modal show={show} onHide={() => setShow(false)} centered>
+        <Modal.Header closeButton><Modal.Title>Claim this item</Modal.Title></Modal.Header>
         <Modal.Body>
-          <FloatingLabel
-            controlId="floatingInput2"
-            label="message"
-            className="mb-3"
-          >
-            <Form.Control
-              onChange={(e) => setMessage(e.target.value)}
-              value={message}
-              type="textarea"
-              placeholder="enter your message"
-              onKeyDown={(e) => handleKeyDown(e)}
-            />
+          <p className="text-muted small">Tell the finder why you believe this item is yours. Avoid sharing sensitive information.</p>
+          <FloatingLabel controlId="claimMessage" label="Your message">
+            <Form.Control as="textarea" style={{ minHeight: "130px" }} value={message} onChange={(event) => setMessage(event.target.value)} placeholder="Your message" />
           </FloatingLabel>
         </Modal.Body>
         <Modal.Footer>
-          <Button
-            className="btn btn-outline-danger"
-            variant=""
-            onClick={handleClose}
-          >
-            cancel
-          </Button>
-          {
-            loading?
-            <div className="d-flex justify-content-center"><Spinner animation="border" variant="primary" /></div>
-            :
-          <Button
-            onClick={handleSubmit}
-            className="btn btn-outline-primary"
-            variant=""
-          >
-            submit
-          </Button>
-          }
+          <Button variant="light" onClick={() => setShow(false)}>Cancel</Button>
+          {loading ? <Spinner animation="border" variant="primary" /> : <Button onClick={handleSubmit}>Send claim</Button>}
         </Modal.Footer>
       </Modal>
-    </div>
     </>
   );
 };

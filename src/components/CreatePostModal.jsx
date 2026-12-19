@@ -15,7 +15,6 @@ const CreatePostModal = () => {
   const [loading,setLoading]=useState(false)
 
   const handleShow = () => setShow(true);
-  const [user, setUser] = useState(JSON.parse(sessionStorage.getItem("user")));
   const {fetchAllPosts}=useContext(userContext)
   const today = new Date().toISOString().split("T")[0];
 
@@ -91,8 +90,7 @@ const CreatePostModal = () => {
       <button
         // to={"/create-post"}
         onClick={handleShow}
-        className="ms-5 btn btn-outline-primary text-decoration-none fw-bold fs-md-5"
-        style={{ marginLeft: "100%" }}
+        className="btn btn-primary text-decoration-none"
       >
         Create Post
       </button>
@@ -112,7 +110,7 @@ const CreatePostModal = () => {
               className="d-flex justify-content-center"
               style={{ cursor: "pointer" }}
             >
-              <img
+                <img className="rounded-4 border"
                 width={150}
                 height={150}
                 src={previewImg || uploadImage}

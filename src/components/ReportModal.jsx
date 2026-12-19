@@ -14,7 +14,7 @@ const ReportModal = ({post}) => {
     setShow(false);
   };
 
-  const handleKeyDown = () => {
+  const handleKeyDown = (e) => {
     if (e.key == "Enter") {
       handleSubmit();
     }
@@ -24,6 +24,7 @@ const ReportModal = ({post}) => {
     setLoading((true))
     if (message.trim() == "") {
       toast.warning("enter a reason");
+      setLoading(false);
       return;
     }
     const token = sessionStorage.getItem("token");
@@ -47,14 +48,14 @@ const ReportModal = ({post}) => {
       setLoading(false)
     } catch (error) {
       setLoading(false)
-      toast.error(res.response.data.message)
+      toast.error(error.response?.data?.message || "Could not report this post")
       console.log("error to add post report : ", error);
     }
   };
   return (
     <>
-      <button onClick={handleShow} className="btn btn-outline-danger col-md-5">
-        report
+      <button onClick={handleShow} className="btn btn-outline-danger">
+        <i className="fa-regular fa-flag me-1"></i> Report post
       </button>
       <Modal
         show={show}

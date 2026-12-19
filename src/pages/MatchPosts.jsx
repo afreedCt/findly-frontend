@@ -1,6 +1,5 @@
-import React from "react";
+import React, { useCallback } from "react";
 import UserHeader from "../components/UserHeader";
-import { dummyPosts } from "../assets/assets";
 import { useParams } from "react-router-dom";
 import GuestPageCards from "../components/GuestPageCards";
 import { matchedPostsAPI } from "../server/allAPI";
@@ -10,7 +9,7 @@ import { useState } from "react";
 const MatchPosts = () => {
   const { id: postId } = useParams();
 
-  const [matchedPosts,setMatchedPosts]=useState({})
+  const [matchedPosts,setMatchedPosts]=useState([])
   // console.log(postId);
   // const user=JSON.parse(sessionStorage.getItem("user"))
   // const userPosts = dummyPosts.filter((p) => p.postedBy == user?.id);
@@ -27,10 +26,7 @@ const MatchPosts = () => {
   // );
   // console.log("matched posts", MatchedPosts);
 
-  useEffect(()=>{
-    getMatchedPosts()
-  },[])
-  const getMatchedPosts=async()=>{
+  const getMatchedPosts = useCallback(async () => {
     try {
       const token=sessionStorage.getItem("token")
       if(token){
@@ -44,25 +40,27 @@ const MatchPosts = () => {
     } catch (error) {
       console.log("error to get matched posts : ",error.message)
     }
-  }
+  }, [postId]);
+
+  useEffect(() => {
+    getMatchedPosts();
+  }, [getMatchedPosts]);
   return (
     <div className="commonBg">
       <UserHeader />
 
-      <h1 className="fw-bold ms-5 my-4">Matched Posts</h1>
-      <div className="d-flex flex-wrap gap-3 ms-5 justify-content-center justify-content-md-start">
+      <div className="page-shell"><div className="page-kicker">Smart suggestions</div><h1 className="page-heading mb-1">Matched Posts</h1><p className="page-subtitle mb-4">Potential matches based on your lost-item report.</p>
+      <div className="posts-grid">
         {matchedPosts.length > 0 ? (
-          <div className="d-flex flex-wrap gap-3 ms-5 justify-content-center justify-content-md-start mb-3">
+          <div className="posts-grid" style={{gridColumn:"1 / -1"}}>
             {matchedPosts.map((item, ind) => (
               <GuestPageCards key={ind} post={item} />
             ))}
           </div>
         ) : (
-          <div>
-            <h3>No matched Posts</h3>
-          </div>
+          <div className="empty-state">No matching posts were found yet.</div>
         )}
-      </div>
+      </div></div>
     </div>
   );
 };

@@ -76,10 +76,10 @@ const Messages = () => {
     }
   };
   return (
-    <div className="commonBg py-3">
+    <div className="commonBg">
       <UserHeader />
-      <div className="container mt-4">
-        <div className="d-flex ">
+      <div className="page-shell pt-4">
+        <div className="mb-4">
           <h3 className="mb-3">📩 Messages </h3>
           <small className="mt-2 ms-2">(click to mark as read) </small>
         </div>
@@ -90,11 +90,11 @@ const Messages = () => {
           </div>
         ) : messages.length > 0 ? (
           <div>
-            <ul className="list-group">
+            <ul className="list-group messages-list">
               {currentMessages.map((msg) => (
                 <li
                   key={msg._id}
-                  className={`list-group-item d-flex justify-content-between align-items-start ${
+                  className={`list-group-item message-item d-flex justify-content-between align-items-start ${
                     msg.status === "unread" ? "fw-bold" : ""
                   }`}
                   onClick={() => markAsRead(msg)}

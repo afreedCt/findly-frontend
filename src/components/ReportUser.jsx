@@ -26,6 +26,7 @@ const ReportUser = ({ post }) => {
     setLoading(true);
     if (message.trim() == "") {
       toast.warning("enter a reason");
+      setLoading(false);
       return;
     }
     const token = sessionStorage.getItem("token");
@@ -41,36 +42,36 @@ const ReportUser = ({ post }) => {
       reportedUser: post.postedBy,
     };
     try {
-      const res = await addUserReportAPI(reqBody, reqHeader);
+      await addUserReportAPI(reqBody, reqHeader);
       // console.log(res); 
       handleClose();
       toast.success("successfully reported user");
       setLoading(false);
     } catch (error) {
       setLoading(false);
-      toast.error(res.response.data.message);
+      toast.error(error.response?.data?.message || "Could not report this user");
       console.log("error to add post report : ", error);
     }
   };
   return (
     <div>
-      <div className="d-flex justify-content-end fw-bold me-5 overflow-hidden">
+      <div className="report-user-trigger d-flex justify-content-end fw-bold">
         {/* {isHovered && ( */}
         <div
           className={`w-100 ${
             isHovered ? "d-flex" : "d-none"
           } justify-content-end me-1`}
         >
-          <p className={`text-end bg- p-`}>report user</p>
+          <p className="text-end mb-0">Report user</p>
         </div>
         {/* )} */}
-        <span className="text-danger py-2 h-100">
+        <span className="text-danger ms-1">
           <p
             onMouseEnter={() => setIsHovered(true)}
             onMouseLeave={() => setIsHovered(false)}
             onClick={handleShow}
             style={{ cursor: "pointer" }}
-            className=""
+            className="mb-0"
           >
             ?
           </p>

@@ -1,8 +1,5 @@
-import React, { useContext, useEffect, useState } from "react";
-import FloatingLabel from "react-bootstrap/FloatingLabel";
-import Form from "react-bootstrap/Form";
-import { Link, useNavigate } from "react-router-dom";
-import userProfile1 from "../assets/user-profile-1.jpg";
+import React, { useContext } from "react";
+import { Link, NavLink, useNavigate } from "react-router-dom";
 import logoPic from "../assets/logo.jpg";
 import { userContext } from "../context/ContextAPI";
 import SERVER_URL from "../server/server";
@@ -26,15 +23,13 @@ const UserHeader = ({ searchBar }) => {
 // console.log(user)
   return (
     <div>
-      <nav className="navbar navbar-expand-lg bg-info w-100" data-bs-theme="dark">
+      <nav className="navbar navbar-expand-lg member-nav w-100" data-bs-theme="light">
         <div className="container-fluid">
-          <a className="navbar-brand fs-3" href="/">
+          <a className="navbar-brand fs-3 fw-bold" href="/">
             <img
               src={logoPic}
-              width={40}
-              height={40}
-              className="rounded-circle me-3"
-              alt=""
+              className="brand-mark me-2"
+              alt="Findly"
             />
             Findly
           </a>
@@ -52,30 +47,30 @@ const UserHeader = ({ searchBar }) => {
           <div className="collapse navbar-collapse" id="navbarColor01">
             <ul className="navbar-nav me-auto user-header d-flex">
               <li className="nav-item">
-                <a className="nav-link fs-5" href="/all-posts">
+                <NavLink className={({ isActive }) => `nav-link ${isActive ? "active" : ""}`} to="/all-posts">
                   All Posts
-                </a>
+                </NavLink>
               </li>
               <li className="nav-item">
-                <a className="nav-link fs-5" href="/claims">
+                <NavLink className={({ isActive }) => `nav-link ${isActive ? "active" : ""}`} to="/claims">
                   Claims
-                </a>
+                </NavLink>
               </li>
               <li className="nav-item d-flex">
-                <Link className="nav-link fs-5" to={"/messages"}>
+                <NavLink className={({ isActive }) => `nav-link ${isActive ? "active" : ""}`} to="/messages">
                   Messages
-                </Link>
+                </NavLink>
                 {messageCount!==0&&<div>
                   <Badge bg="secondary">{messageCount}</Badge>
                 </div>}
               </li>
               <li className="nav-item">
-                <Link className="nav-link fs-5" to={"/donation"}>
+                <NavLink className={({ isActive }) => `nav-link ${isActive ? "active" : ""}`} to="/donation">
                   Donation
-                </Link>
+                </NavLink>
               </li>
 
-              <li className="nav-item dropdown d-flex justify-content- align-items-center fs-5">
+              <li className="nav-item dropdown d-flex align-items-center">
                 <a
                   className="nav-link dropdown-toggle"
                   data-bs-toggle="dropdown"
@@ -120,7 +115,7 @@ const UserHeader = ({ searchBar }) => {
 
             {searchBar && (
               <input
-                className="p-2 bg-white text-dark border-1 border border-primary outline-none rounded-4 overflow-hidden"
+                className="form-control"
                 // style={{marginLeft:"auto"}}
                 value={searchData}
                 onChange={(e) => setSearchData(e.target.value)}
