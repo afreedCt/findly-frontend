@@ -4,6 +4,7 @@ import logoPic from "../assets/logo.jpg";
 import { userContext } from "../context/ContextAPI";
 import SERVER_URL from "../server/server";
 import Badge from 'react-bootstrap/Badge';
+import userPlaceholder from "../assets/user-profile-1.jpg";
 
 const UserHeader = ({ searchBar }) => {
   const navigate = useNavigate();
@@ -72,7 +73,7 @@ const UserHeader = ({ searchBar }) => {
 
               <li className="nav-item dropdown d-flex align-items-center">
                 <a
-                  className="nav-link dropdown-toggle"
+                  className="nav-link dropdown-toggle account-dropdown-toggle"
                   data-bs-toggle="dropdown"
                   href="#"
                   role="button"
@@ -83,16 +84,17 @@ const UserHeader = ({ searchBar }) => {
                 </a>
                 <div className="dropdown-menu">
                   <Link to={"/account"} className="dropdown-item">
-                    {user.profilePic ? (
+                    {user?.profilePic ? (
                       <img
                         className="rounded-circle me-2"
                         width={35}
                         height={35}
                         src={user.profilePic.startsWith("http")?user.profilePic:`${SERVER_URL}/uploads/${user.profilePic}`}
-                        // alt="user profile"
+                        alt="User profile"
+                        onError={(event) => { event.currentTarget.onerror = null; event.currentTarget.src = userPlaceholder; }}
                       />
                     ) : (
-                      <i className="fa-solid fa-user me-2"></i>
+                      <img className="rounded-circle me-2" width={35} height={35} src={userPlaceholder} alt="Default user profile" />
                     )}
                     {/* <img className="rounded-circle" src={user?.image} alt="user profile" /> */}
                     My Profile

@@ -22,6 +22,7 @@ const AuthPage = ({ isLogin }) => {
   const [password, setPassword] = useState("");
   // const [key,setKey]=useState("")
   const navigate = useNavigate();
+  const googleClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID;
 
   const { setUser } = useContext(userContext);
 
@@ -189,14 +190,16 @@ const AuthPage = ({ isLogin }) => {
                   // }
                 }
                 <div className="d-flex justify-content-center d-sm-block justify-content-sm-center">
-                <GoogleOAuthProvider
-                  clientId={import.meta.env.VITE_GOOGLE_CLIENT_SECRET}
-                >
-                  <GoogleLogin
-                    onSuccess={handleGoogleSuccess}
-                    onError={() => console.log("Login Failed")}
-                  />
-                </GoogleOAuthProvider>
+                {googleClientId ? (
+                  <GoogleOAuthProvider clientId={googleClientId}>
+                    <GoogleLogin
+                      onSuccess={handleGoogleSuccess}
+                      onError={() => toast.error("Google sign-in was cancelled or could not be completed")}
+                    />
+                  </GoogleOAuthProvider>
+                ) : (
+                  <p className="auth-oauth-notice mb-0">Google sign-in is not configured for this environment.</p>
+                )}
                 </div>
                 {isLogin ? (
                   <p className="auth-switch d-flex d-md-none mt-3 mb-0">

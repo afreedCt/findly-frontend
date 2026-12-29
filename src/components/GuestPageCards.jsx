@@ -9,6 +9,7 @@ import Modal from "react-bootstrap/Modal";
 import { deletePostAPI, restorePostAPI } from "../server/allAPI";
 import { toast } from "react-toastify";
 import { Spinner } from "react-bootstrap";
+import itemPlaceholder from "../assets/image-upload.png";
 
 const GuestPageCards = ({ admin, post, myPost, report }) => {
   const [show, setShow] = useState(false);
@@ -54,7 +55,7 @@ const GuestPageCards = ({ admin, post, myPost, report }) => {
     <>
       <Card data-aos="fade-up" className="post-card">
         <div className="post-card-media">
-          <img src={`${SERVER_URL}/uploads/${post?.postImage}`} alt={post?.title || "Posted item"} />
+          <img src={post?.postImage ? `${SERVER_URL}/uploads/${post.postImage}` : itemPlaceholder} onError={(event) => { event.currentTarget.onerror = null; event.currentTarget.src = itemPlaceholder; }} alt={post?.title || "Posted item"} />
           <span className={`post-status ${post?.type === "lost" ? "lost" : "found"}`}>
             {post?.type || "post"}
           </span>

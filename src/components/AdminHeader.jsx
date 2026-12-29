@@ -2,6 +2,7 @@ import React, { useContext } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import SERVER_URL from "../server/server";
 import { userContext } from "../context/ContextAPI";
+import userPlaceholder from "../assets/user-profile-1.jpg";
 
 const AdminHeader = ({ searchBar }) => {
   const navigate = useNavigate();
@@ -60,7 +61,7 @@ const AdminHeader = ({ searchBar }) => {
               </li>
               <li className="nav-item dropdown d-flex align-items-center">
                 <a
-                  className="nav-link dropdown-toggle"
+                  className="nav-link dropdown-toggle account-dropdown-toggle"
                   data-bs-toggle="dropdown"
                   href="#"
                   role="button"
@@ -78,9 +79,10 @@ const AdminHeader = ({ searchBar }) => {
                         height={35}
                         src={user.profilePic.startsWith("http")?user.profilePic:`${SERVER_URL}/uploads/${user.profilePic}`}
                         alt="user profile"
+                        onError={(event) => { event.currentTarget.onerror = null; event.currentTarget.src = userPlaceholder; }}
                       />
                     ) : (
-                      <i className="fa-solid fa-user me-2"></i>
+                      <img className="rounded-circle me-2" width={35} height={35} src={userPlaceholder} alt="Default user profile" />
                     )}
                     My Profile
                   </Link>

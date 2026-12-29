@@ -8,6 +8,7 @@ import { addClaimRequestAPI } from "../server/allAPI";
 import ReportModal from "./ReportModal";
 import ReportUser from "./ReportUser";
 import UserHeader from "./UserHeader";
+import itemPlaceholder from "../assets/image-upload.png";
 
 const ViewPost = () => {
   const [show, setShow] = useState(false);
@@ -57,7 +58,7 @@ const ViewPost = () => {
         <section className="post-detail-card">
           <div className="row g-0">
             <div className="col-lg-6 detail-image-wrap">
-              <img src={`${SERVER_URL}/uploads/${post.postImage}`} alt={post.title} />
+              <img src={post.postImage ? `${SERVER_URL}/uploads/${post.postImage}` : itemPlaceholder} onError={(event) => { event.currentTarget.onerror = null; event.currentTarget.src = itemPlaceholder; }} alt={post.title} />
             </div>
             <div className="col-lg-6 detail-content">
               <div className="detail-topline">

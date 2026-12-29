@@ -5,8 +5,9 @@ import ChangeUserDataModal from "./ChangeUserDataModal";
 import { userContext } from "../context/ContextAPI";
 import SERVER_URL from "../server/server";
 import AdminHeader from "./AdminHeader";
+import userPlaceholder from "../assets/user-profile-1.jpg";
 const userDefaultImg =
-  "https://img.freepik.com/premium-vector/minimalist-user-vector-icon-illustration_547110-2552.jpg";
+  userPlaceholder;
 
 const Account = () => {
   // const [user, setUser] = useState({});
@@ -44,6 +45,7 @@ const Account = () => {
                       : userDefaultImg
                     //  || userDefaultImg
                   }
+                  onError={(event) => { event.currentTarget.onerror = null; event.currentTarget.src = userDefaultImg; }}
                   className="rounded-circle mb-3 p-3  "
                   alt="User Avatar"
                 />
