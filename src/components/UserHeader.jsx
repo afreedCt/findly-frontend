@@ -1,37 +1,62 @@
 import React, { useContext } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import logoPic from "../assets/logo.jpg";
-import { userContext } from "../context/ContextAPI";
+import { userContext } from "../context/userContext";
 import SERVER_URL from "../server/server";
-import Badge from 'react-bootstrap/Badge';
+import Badge from "react-bootstrap/Badge";
 import userPlaceholder from "../assets/user-profile-1.jpg";
 
 const UserHeader = ({ searchBar }) => {
   const navigate = useNavigate();
-  const {setUser}=useContext(userContext)
+  const { setUser } = useContext(userContext);
   const handleLogout = () => {
     sessionStorage.clear();
-    setUser("")
-    
+    setUser("");
+
     setTimeout(() => {
       navigate("/");
-      
     }, 100);
     // console.log("going....")
   };
 
-  const {user,messageCount,searchData,setSearchData}=useContext(userContext)
-// console.log(user)
+  const { user, messageCount, searchData, setSearchData } =
+    useContext(userContext);
+  // console.log(user)
+  if (!user)
+    return (
+      <nav className="navbar member-nav">
+        <div className="container-fluid">
+          <Link className="navbar-brand fs-3 fw-bold" to="/">
+            Findly
+          </Link>
+          <Link className="nav-link" to="/all-posts">
+            Browse reports
+          </Link>
+          {searchBar && (
+            <input
+              aria-label="Search reports"
+              className="form-control w-auto ms-auto"
+              type="search"
+              value={searchData}
+              onChange={(event) => setSearchData(event.target.value)}
+              placeholder="Search items or location"
+            />
+          )}
+          <Link className="btn btn-outline-primary ms-2" to="/login">
+            Sign in
+          </Link>
+        </div>
+      </nav>
+    );
   return (
     <div>
-      <nav className="navbar navbar-expand-lg member-nav w-100" data-bs-theme="light">
+      <nav
+        className="navbar navbar-expand-lg member-nav w-100"
+        data-bs-theme="light"
+      >
         <div className="container-fluid">
           <a className="navbar-brand fs-3 fw-bold" href="/">
-            <img
-              src={logoPic}
-              className="brand-mark me-2"
-              alt="Findly"
-            />
+            <img src={logoPic} className="brand-mark me-2" alt="Findly" />
             Findly
           </a>
           <button
@@ -48,25 +73,57 @@ const UserHeader = ({ searchBar }) => {
           <div className="collapse navbar-collapse" id="navbarColor01">
             <ul className="navbar-nav me-auto user-header d-flex">
               <li className="nav-item">
-                <NavLink className={({ isActive }) => `nav-link ${isActive ? "active" : ""}`} to="/all-posts">
+                <NavLink
+                  className={({ isActive }) =>
+                    `nav-link ${isActive ? "active" : ""}`
+                  }
+                  to="/all-posts"
+                >
                   All Posts
                 </NavLink>
               </li>
               <li className="nav-item">
-                <NavLink className={({ isActive }) => `nav-link ${isActive ? "active" : ""}`} to="/claims">
+                <NavLink
+                  className={({ isActive }) =>
+                    `nav-link ${isActive ? "active" : ""}`
+                  }
+                  to="/claims"
+                >
                   Claims
                 </NavLink>
               </li>
+              <li className="nav-item">
+                <NavLink
+                  className={({ isActive }) =>
+                    `nav-link ${isActive ? "active" : ""}`
+                  }
+                  to="/conversations"
+                >
+                  Conversations
+                </NavLink>
+              </li>
               <li className="nav-item d-flex">
-                <NavLink className={({ isActive }) => `nav-link ${isActive ? "active" : ""}`} to="/messages">
+                <NavLink
+                  className={({ isActive }) =>
+                    `nav-link ${isActive ? "active" : ""}`
+                  }
+                  to="/messages"
+                >
                   Messages
                 </NavLink>
-                {messageCount!==0&&<div>
-                  <Badge bg="secondary">{messageCount}</Badge>
-                </div>}
+                {messageCount !== 0 && (
+                  <div>
+                    <Badge bg="secondary">{messageCount}</Badge>
+                  </div>
+                )}
               </li>
               <li className="nav-item">
-                <NavLink className={({ isActive }) => `nav-link ${isActive ? "active" : ""}`} to="/donation">
+                <NavLink
+                  className={({ isActive }) =>
+                    `nav-link ${isActive ? "active" : ""}`
+                  }
+                  to="/donation"
+                >
                   Donation
                 </NavLink>
               </li>
@@ -89,12 +146,25 @@ const UserHeader = ({ searchBar }) => {
                         className="rounded-circle me-2"
                         width={35}
                         height={35}
-                        src={user.profilePic.startsWith("http")?user.profilePic:`${SERVER_URL}/uploads/${user.profilePic}`}
+                        src={
+                          user.profilePic.startsWith("http")
+                            ? user.profilePic
+                            : `${SERVER_URL}/uploads/${user.profilePic}`
+                        }
                         alt="User profile"
-                        onError={(event) => { event.currentTarget.onerror = null; event.currentTarget.src = userPlaceholder; }}
+                        onError={(event) => {
+                          event.currentTarget.onerror = null;
+                          event.currentTarget.src = userPlaceholder;
+                        }}
                       />
                     ) : (
-                      <img className="rounded-circle me-2" width={35} height={35} src={userPlaceholder} alt="Default user profile" />
+                      <img
+                        className="rounded-circle me-2"
+                        width={35}
+                        height={35}
+                        src={userPlaceholder}
+                        alt="Default user profile"
+                      />
                     )}
                     {/* <img className="rounded-circle" src={user?.image} alt="user profile" /> */}
                     My Profile

@@ -1,5 +1,5 @@
-import React, { useEffect } from "react";
-import { Navigate, Route, Routes } from "react-router-dom";
+import React, { useEffect, useRef } from "react";
+import { Navigate, Route, Routes, useNavigate } from "react-router-dom";
 
 import { ToastContainer } from "react-toastify";
 import Home from "./pages/Home";
@@ -25,14 +25,60 @@ import "aos/dist/aos.css";
 import AdminAllClaims from "./components/AdminAllClaims";
 import AllReports from "./pages/AllReports";
 import Dashboard from "./components/Dashboard";
+import Conversations from "./pages/Conversations";
 import { useContext } from "react";
-import { userContext } from "./context/ContextAPI";
+import { userContext } from "./context/userContext";
+import { getRealtimeSocket, disconnectRealtimeSocket } from "./server/realtime";
+import { toast } from "react-toastify";
+
+const RealtimeBridge = () => {
+  const { user, getMessageCount, fetchAllClaims } = useContext(userContext);
+  const navigate = useNavigate();
+  const callbacks = useRef({ getMessageCount, fetchAllClaims, navigate });
+  useEffect(() => {
+    callbacks.current = { getMessageCount, fetchAllClaims, navigate };
+  }, [getMessageCount, fetchAllClaims, navigate]);
+  useEffect(() => {
+    if (!user?._id || !sessionStorage.getItem("token")) {
+      disconnectRealtimeSocket();
+      return undefined;
+    }
+    const socket = getRealtimeSocket();
+    if (!socket) return undefined;
+    const handleNotification = (notification) => {
+      callbacks.current.getMessageCount?.();
+      toast.info(notification?.title || "Findly update", {
+        onClick: () =>
+          notification?.conversationId &&
+          callbacks.current.navigate(
+            `/conversations/${notification.conversationId}`,
+          ),
+      });
+    };
+    const handleClaimUpdate = () => {
+      callbacks.current.fetchAllClaims?.();
+      callbacks.current.getMessageCount?.();
+    };
+    socket.on("notification:new", handleNotification);
+    socket.on("notifications:refresh", handleClaimUpdate);
+    socket.on("claim:updated", handleClaimUpdate);
+    socket.on("connect", handleClaimUpdate);
+    return () => {
+      socket.off("notification:new", handleNotification);
+      socket.off("notifications:refresh", handleClaimUpdate);
+      socket.off("claim:updated", handleClaimUpdate);
+      socket.off("connect", handleClaimUpdate);
+      disconnectRealtimeSocket();
+    };
+  }, [user?._id]);
+  return null;
+};
 
 // dotenv.config()
 // import CreatePost from "./components/CreatePost";
 const App = () => {
   const { user } = useContext(userContext);
-// const razorpayKey = import.meta.env.VITE_RAZORPAY_KEY;
+  // const razorpayKey = import.meta.env.VITE_RAZORPAY_KEY;
   // console.log(process.env.REACT_APP_RAZORPAY_KEY)
   // console.log(razorpayKey)
 
@@ -45,6 +91,7 @@ const App = () => {
 
   return (
     <div>
+      <RealtimeBridge />
       <ToastContainer
         position="top-right"
         autoClose={5000}
@@ -66,21 +113,23 @@ const App = () => {
           }
         />
         {/* <Route path={'/login'}  element={!user?<AuthPage isLogin/>:<UserDashboard/>}/> */}
-        <Route path={"/login"} element={!user?<AuthPage isLogin />:user.role=="admin"?<Navigate to={'/admin-dashboard'}/>:<Navigate to={'/user-dashboard'}/>} />
+        <Route
+          path={"/login"}
+          element={
+            !user ? (
+              <AuthPage isLogin />
+            ) : user.role == "admin" ? (
+              <Navigate to={"/admin-dashboard"} />
+            ) : (
+              <Navigate to={"/user-dashboard"} />
+            )
+          }
+        />
         <Route
           path={"/register"}
           element={!user ? <AuthPage /> : <UserDashboard />}
         />
-        <Route
-          path={"/view-post/:id"}
-          element={
-            user && user.role == "user" ? (
-              <ViewPost />
-            ) : (
-              <Navigate to={"/login"} />
-            )
-          }
-        />
+        <Route path={"/view-post/:id"} element={<ViewPost />} />
         <Route
           path={"/user-dashboard"}
           element={
@@ -101,16 +150,7 @@ const App = () => {
             )
           }
         />
-        <Route
-          path={"/all-posts"}
-          element={
-            user && user.role == "user" ? (
-              <AllPosts />
-            ) : (
-              <Navigate to={"/login"} />
-            )
-          }
-        />
+        <Route path={"/all-posts"} element={<AllPosts />} />
         <Route
           path={"/account"}
           element={user ? <Account /> : <AuthPage isLogin />}
@@ -132,6 +172,16 @@ const App = () => {
               <Messages />
             ) : (
               <Navigate to={"/login"} />
+            )
+          }
+        />
+        <Route
+          path="/conversations/:id?"
+          element={
+            user && user.role === "user" ? (
+              <Conversations />
+            ) : (
+              <Navigate to="/login" />
             )
           }
         />

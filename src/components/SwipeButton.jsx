@@ -21,7 +21,7 @@ const SwipeButton = ({ user }) => {
         isActive: !isActive,
       };
       try {
-        const res = await blockUserAPI(user._id, reqBody, reqHeader);
+        await blockUserAPI(user._id, reqBody, reqHeader);
         setLoading(false);
       } catch (error) {
         setLoading(false);

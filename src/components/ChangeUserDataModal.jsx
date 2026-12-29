@@ -4,7 +4,7 @@ import Modal from "react-bootstrap/Modal";
 import FloatingLabel from "react-bootstrap/FloatingLabel";
 import Form from "react-bootstrap/Form";
 import { updateUserAPI } from "../server/allAPI";
-import { userContext } from "../context/ContextAPI";
+import { userContext } from "../context/userContext";
 import { toast } from "react-toastify";
 import SERVER_URL from "../server/server";
 
@@ -16,10 +16,10 @@ function ChangeUserDataModal({ user }) {
 
   const handleClose = () => {
     setShow(false);
-    setUsername(user.username)
-    setEmail(user.email)
-    setPreviewImg("")
-    setProfileImage("")
+    setUsername(user.username);
+    setEmail(user.email);
+    setPreviewImg("");
+    setProfileImage("");
   };
   const handleShow = () => setShow(true);
 
@@ -118,8 +118,8 @@ function ChangeUserDataModal({ user }) {
                   user?.profilePic?.startsWith("http")
                     ? user.profilePic
                     : user.profilePic
-                    ? `${SERVER_URL}/uploads/${user.profilePic}`
-                    : userDefaultPic
+                      ? `${SERVER_URL}/uploads/${user.profilePic}`
+                      : userDefaultPic
                 }
                 alt=""
               />

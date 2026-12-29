@@ -1,15 +1,15 @@
 import React, { useContext } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import SERVER_URL from "../server/server";
-import { userContext } from "../context/ContextAPI";
+import { userContext } from "../context/userContext";
 import userPlaceholder from "../assets/user-profile-1.jpg";
 
 const AdminHeader = ({ searchBar }) => {
   const navigate = useNavigate();
-  const {user,setUser}=useContext(userContext)
+  const { user, setUser } = useContext(userContext);
   const handleLogout = () => {
     sessionStorage.clear();
-    setUser("")
+    setUser("");
     setTimeout(() => {
       navigate("/");
     }, 100);
@@ -18,7 +18,7 @@ const AdminHeader = ({ searchBar }) => {
     <div className="">
       <nav className="navbar navbar-expand-lg member-nav" data-bs-theme="light">
         <div className="container-fluid p-0">
-          <Link to={'/admin-dashboard'} className="navbar-brand fs-3 fw-bold">
+          <Link to={"/admin-dashboard"} className="navbar-brand fs-3 fw-bold">
             Findly - Admin
           </Link>
           <button
@@ -35,27 +35,52 @@ const AdminHeader = ({ searchBar }) => {
           <div className="collapse navbar-collapse" id="navbarColor01">
             <ul className="navbar-nav me-auto">
               <li className="nav-item">
-                <NavLink className={({ isActive }) => `nav-link ${isActive ? "active" : ""}`} to="/admin/all-posts">
+                <NavLink
+                  className={({ isActive }) =>
+                    `nav-link ${isActive ? "active" : ""}`
+                  }
+                  to="/admin/all-posts"
+                >
                   All Posts
                 </NavLink>
               </li>
               <li className="nav-item">
-                <NavLink className={({ isActive }) => `nav-link ${isActive ? "active" : ""}`} to="/admin/all-claims">
+                <NavLink
+                  className={({ isActive }) =>
+                    `nav-link ${isActive ? "active" : ""}`
+                  }
+                  to="/admin/all-claims"
+                >
                   All Claims
                 </NavLink>
               </li>
               <li className="nav-item">
-                <NavLink className={({ isActive }) => `nav-link ${isActive ? "active" : ""}`} to="/admin/all-users">
+                <NavLink
+                  className={({ isActive }) =>
+                    `nav-link ${isActive ? "active" : ""}`
+                  }
+                  to="/admin/all-users"
+                >
                   All Users
                 </NavLink>
               </li>
               <li className="nav-item">
-                <NavLink className={({ isActive }) => `nav-link ${isActive ? "active" : ""}`} to="/admin/all-reports">
+                <NavLink
+                  className={({ isActive }) =>
+                    `nav-link ${isActive ? "active" : ""}`
+                  }
+                  to="/admin/all-reports"
+                >
                   All Reports
                 </NavLink>
               </li>
               <li className="nav-item">
-                <NavLink className={({ isActive }) => `nav-link ${isActive ? "active" : ""}`} to="/admin/dashboard">
+                <NavLink
+                  className={({ isActive }) =>
+                    `nav-link ${isActive ? "active" : ""}`
+                  }
+                  to="/admin/dashboard"
+                >
                   Dashboard
                 </NavLink>
               </li>
@@ -77,12 +102,25 @@ const AdminHeader = ({ searchBar }) => {
                         className="rounded-circle me-1"
                         width={35}
                         height={35}
-                        src={user.profilePic.startsWith("http")?user.profilePic:`${SERVER_URL}/uploads/${user.profilePic}`}
+                        src={
+                          user.profilePic.startsWith("http")
+                            ? user.profilePic
+                            : `${SERVER_URL}/uploads/${user.profilePic}`
+                        }
                         alt="user profile"
-                        onError={(event) => { event.currentTarget.onerror = null; event.currentTarget.src = userPlaceholder; }}
+                        onError={(event) => {
+                          event.currentTarget.onerror = null;
+                          event.currentTarget.src = userPlaceholder;
+                        }}
                       />
                     ) : (
-                      <img className="rounded-circle me-2" width={35} height={35} src={userPlaceholder} alt="Default user profile" />
+                      <img
+                        className="rounded-circle me-2"
+                        width={35}
+                        height={35}
+                        src={userPlaceholder}
+                        alt="Default user profile"
+                      />
                     )}
                     My Profile
                   </Link>

@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from "react";
-import { dummyPosts, users } from "../assets/assets";
 import { Table } from "react-bootstrap";
 import SwipeButton from "./SwipeButton";
 import AdminHeader from "./AdminHeader";
@@ -13,7 +12,7 @@ const userDefaultPic =
 const AllUsers = () => {
   const [allUsers, setAllUsers] = useState([]);
   const [loading, setLoading] = useState(false);
-  const [serachInput,setSearchInput]=useState("")
+  const [serachInput, setSearchInput] = useState("");
 
   const [currentPage, setCurrentPage] = useState(1);
   const rowsPerPage = 4;
@@ -22,7 +21,7 @@ const AllUsers = () => {
   const currentUsers = allUsers.slice(indexOfFirstRow, indexOfLastRow);
   const totalPages = Array.from(
     { length: Math.ceil(allUsers.length / rowsPerPage) },
-    (_, i) => i + 1
+    (_, i) => i + 1,
   );
 
   useEffect(() => {
@@ -37,13 +36,13 @@ const AllUsers = () => {
         authorization: `Bearer ${token}`,
       };
       try {
-        const res = await getAllUsersAPI(serachInput,reqHeader);
+        const res = await getAllUsersAPI(serachInput, reqHeader);
         // console.log(res);
         setAllUsers(res.data.users);
         setLoading(false);
       } catch (error) {
         setLoading(false);
-        toast.error(error.message)
+        toast.error(error.message);
         console.log("error to get all users data :", error.message);
       }
     }
@@ -55,7 +54,13 @@ const AllUsers = () => {
       <div className="overflow-auto">
         <div className="d-flex justify-content-between flex-wrap my-4">
           <h1 className="ms-5 my-">All Users</h1>
-          <input type="search" value={serachInput} onChange={(e)=>setSearchInput(e.target.value)} className="mx-5 rounded-4 ps-3" placeholder="search by username" />
+          <input
+            type="search"
+            value={serachInput}
+            onChange={(e) => setSearchInput(e.target.value)}
+            className="mx-5 rounded-4 ps-3"
+            placeholder="search by username"
+          />
         </div>
         {loading ? (
           <div className="d-flex justify-content-center my-5">
@@ -90,8 +95,8 @@ const AllUsers = () => {
                           user?.profilePic?.startsWith("http")
                             ? user.profilePic
                             : user.profilePic
-                            ? `${SERVER_URL}/uploads/${user.profilePic}`
-                            : userDefaultPic
+                              ? `${SERVER_URL}/uploads/${user.profilePic}`
+                              : userDefaultPic
                         }
                         width={40}
                         height={40}

@@ -1,22 +1,16 @@
-import React from 'react'
+import React from "react";
 
-import { Link } from 'react-router-dom'
-import AllPosts from '../components/AllPosts'
+import AllPosts from "../components/AllPosts";
 // import SideBar from '../components/SideBar'
-import UserHeader from '../components/UserHeader'
-import Footer from '../components/Footer'
-import { userContext } from '../context/ContextAPI'
-import { useContext } from 'react'
+import UserHeader from "../components/UserHeader";
 
 const UserDashboard = () => {
-   const {user,setUser}=useContext(userContext)
-    // console.log("user",user)
   return (
     <div>
-      <AllPosts/>
+      <AllPosts />
       {/* <Footer/> */}
     </div>
-  )
-}
+  );
+};
 
-export default UserDashboard
+export default UserDashboard;

@@ -1,15 +1,15 @@
 import React, { useEffect } from "react";
 import { useState } from "react";
-import { createContext } from "react";
+import { userContext } from "./userContext";
+
+const UserContext = userContext;
 import {
   getAllClaimsAPI,
   getAllPostsAPI,
   getGuestPagePostsAPI,
   messageCountAPI,
 } from "../server/allAPI";
-import { claims } from "../assets/assets";
 
-export const userContext = createContext();
 const ContextAPI = ({ children }) => {
   const [user, setUser] = useState(JSON.parse(sessionStorage.getItem("user")));
   const [allPosts, setAllPosts] = useState([]);
@@ -36,20 +36,15 @@ const ContextAPI = ({ children }) => {
   const fetchAllPosts = async () => {
     setLoading(true);
     const token = sessionStorage.getItem("token");
-    let reqHeader = {};
-    if (token) {
-      reqHeader = {
-        authorization: `Bearer ${token}`,
-      };
-      try {
-        // console.log(searchData);
-        const res = await getAllPostsAPI(searchData,reqHeader);
-        setAllPosts(res.data.posts);
-        setLoading(false);
-      } catch (error) {
-        setLoading(false);
-        console.log("error to get all posts ", error);
-      }
+    const reqHeader = token ? { authorization: `Bearer ${token}` } : {};
+    try {
+      // console.log(searchData);
+      const res = await getAllPostsAPI(searchData, reqHeader);
+      setAllPosts(res.data.posts);
+      setLoading(false);
+    } catch (error) {
+      setLoading(false);
+      console.log("error to get all posts ", error);
     }
   };
 
@@ -102,7 +97,7 @@ const ContextAPI = ({ children }) => {
     }
   };
   return (
-    <userContext.Provider
+    <UserContext.Provider
       value={{
         user,
         setUser,
@@ -120,7 +115,7 @@ const ContextAPI = ({ children }) => {
       }}
     >
       {children}
-    </userContext.Provider>
+    </UserContext.Provider>
   );
 };
 

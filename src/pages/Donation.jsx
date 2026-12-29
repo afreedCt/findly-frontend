@@ -1,24 +1,22 @@
-import React, { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import React, { useState } from "react";
+import { Link } from "react-router-dom";
 import { toast } from "react-toastify";
 import UserHeader from "../components/UserHeader";
 import logo from "../assets/logo.jpg";
 import {
   addDonationMessageAPI,
-  addMessageAPI,
   createOrderAPI,
   FailedOrderAPI,
   verifyOrderAPI,
 } from "../server/allAPI";
 import { useContext } from "react";
-import { userContext } from "../context/ContextAPI";
+import { userContext } from "../context/userContext";
 import { Spinner } from "react-bootstrap";
 // import Razorpay from 'razorpay'
 
 const Donation = () => {
   // const user = JSON.parse(sessionStorage.getItem("user"));
   const [amount, setAmount] = useState("");
-  const navigate = useNavigate();
   const { getMessageCount } = useContext(userContext);
   const [donationLoading, setDonationLoading] = useState(false);
 
@@ -52,9 +50,24 @@ const Donation = () => {
       };
     }
 
-    const data = await createOrderAPI({ amount }, reqHeader);
+    if (!razorpayKey) {
+      toast.error("Donations are not configured yet.");
+      setDonationLoading(false);
+      return;
+    }
+    let data;
+    try {
+      data = await createOrderAPI({ amount: Number(amount) }, reqHeader);
+    } catch (error) {
+      toast.error(
+        error.response?.data?.message || "Could not start the donation.",
+      );
+      setDonationLoading(false);
+      return;
+    }
     // console.log("order response : ", data);
 
+    let paymentFailedHandled = false;
     const options = {
       key: razorpayKey, // test key
       amount: data.data.order.amount,
@@ -86,7 +99,10 @@ const Donation = () => {
           setDonationLoading(false);
         } catch (error) {
           // setDonationLoading(false)
-          console.log("verify error : ", error.message);
+          toast.error(
+            error.response?.data?.message ||
+              "Payment verification failed. Contact support before retrying.",
+          );
         } finally {
           setDonationLoading(false);
         }
@@ -99,11 +115,15 @@ const Donation = () => {
     // let paymentFailedHandled = false;
     rzp1.on("payment.failed", async function (response) {
       setDonationLoading(true);
-       // console.log(paymentFailedHandled)
-
       if (!paymentFailedHandled) {
         try {
-          const res = await FailedOrderAPI(response.error.metadata, reqHeader);
+          const res = await FailedOrderAPI(
+            {
+              order_id: response.error.metadata?.order_id,
+              payment_id: response.error.metadata?.payment_id,
+            },
+            reqHeader,
+          );
           // console.log(res);
           if (res.data.success) {
             const msgBody = {
@@ -111,15 +131,16 @@ const Donation = () => {
               type: "system",
               text: `Donation for ₹ ${amount} was failed`,
             };
-            const msgRes = await addDonationMessageAPI(msgBody, reqHeader);
-            // console.log(msgRes);
+            await addDonationMessageAPI(msgBody, reqHeader);
             paymentFailedHandled = true;
           }
-          navigate("/all-posts");
+          toast.error("The payment did not complete.");
           // toast.warning("payment failed")
         } catch (error) {
           setDonationLoading(false);
-          console.log("error to update status failed : ", error);
+          toast.error(
+            error.response?.data?.message || "Could not update payment status",
+          );
         }
       }
     });
@@ -157,11 +178,18 @@ const Donation = () => {
               <div className="card donation-card p-4">
                 <form>
                   <div className="mb-3">
-                    <label className="form-label fw-semibold">
+                    <label
+                      htmlFor="donation-amount"
+                      className="form-label fw-semibold"
+                    >
                       Enter Amount (₹)
                     </label>
                     <input
                       type="number"
+                      id="donation-amount"
+                      min="1"
+                      max="100000"
+                      step="1"
                       className="form-control"
                       value={amount}
                       onChange={(e) => setAmount(e.target.value)}

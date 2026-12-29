@@ -2,12 +2,11 @@ import React, { useContext } from "react";
 // import SideBar from "./SideBar";
 import UserHeader from "./UserHeader";
 import ChangeUserDataModal from "./ChangeUserDataModal";
-import { userContext } from "../context/ContextAPI";
+import { userContext } from "../context/userContext";
 import SERVER_URL from "../server/server";
 import AdminHeader from "./AdminHeader";
 import userPlaceholder from "../assets/user-profile-1.jpg";
-const userDefaultImg =
-  userPlaceholder;
+const userDefaultImg = userPlaceholder;
 
 const Account = () => {
   // const [user, setUser] = useState({});
@@ -20,15 +19,11 @@ const Account = () => {
   // console.log(user)
   return (
     <div className="commonBg w-100">
-      {
-        user.role=="user"?
-        <UserHeader />
-        :
-        <AdminHeader/>
-      }
+      {user.role == "user" ? <UserHeader /> : <AdminHeader />}
 
       <div className="page-shell">
-        <div className="page-kicker">Account settings</div><h1 className="page-heading mb-4">Your profile</h1>
+        <div className="page-kicker">Account settings</div>
+        <h1 className="page-heading mb-4">Your profile</h1>
         <div className="row g-4">
           {/* <!-- Profile Card --> */}
           <div className="col-md-4">
@@ -41,11 +36,14 @@ const Account = () => {
                     user?.profilePic?.startsWith("http")
                       ? user.profilePic
                       : user.profilePic
-                      ? `${SERVER_URL}/uploads/${user?.profilePic}`
-                      : userDefaultImg
+                        ? `${SERVER_URL}/uploads/${user?.profilePic}`
+                        : userDefaultImg
                     //  || userDefaultImg
                   }
-                  onError={(event) => { event.currentTarget.onerror = null; event.currentTarget.src = userDefaultImg; }}
+                  onError={(event) => {
+                    event.currentTarget.onerror = null;
+                    event.currentTarget.src = userDefaultImg;
+                  }}
                   className="rounded-circle mb-3 p-3  "
                   alt="User Avatar"
                 />

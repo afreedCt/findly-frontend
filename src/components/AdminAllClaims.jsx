@@ -2,10 +2,10 @@ import React, { useEffect, useState } from "react";
 import { Button, Modal, Table } from "react-bootstrap";
 import AdminHeader from "./AdminHeader";
 import { adminClaimsAPI } from "../server/allAPI";
+import SERVER_URL from "../server/server";
 import Spinner from "react-bootstrap/Spinner";
 const userDefaultImg =
   "https://img.freepik.com/premium-vector/minimalist-user-vector-icon-illustration_547110-2552.jpg";
-
 
 const AdminAllClaims = () => {
   const [searchKey, setSearchKey] = useState("");
@@ -68,7 +68,6 @@ const AdminAllClaims = () => {
           <option value="Approved">Approved</option>
           <option value="Rejected">Rejected</option>
         </select>
-
       </div>
       {loading ? (
         <div className="d-flex justify-content-center my-5">
@@ -147,8 +146,8 @@ const AdminAllClaims = () => {
                 claimUser?.profilePic?.startsWith("http")
                   ? claimUser?.profilePic
                   : claimUser?.profilePic
-                  ? `${SERVER_URL}/uploads/${claimUser.profilePic}`
-                  : userDefaultImg
+                    ? `${SERVER_URL}/uploads/${claimUser.profilePic}`
+                    : userDefaultImg
               }
               width={200}
               height={200}

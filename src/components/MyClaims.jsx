@@ -1,402 +1,319 @@
-import React, { useContext, useEffect, useState } from "react";
-import UserHeader from "./UserHeader";
-import Card from "react-bootstrap/Card";
-import Button from "react-bootstrap/Button";
-import Modal from "react-bootstrap/Modal";
-import { Spinner, Table } from "react-bootstrap";
-import { userContext } from "../context/ContextAPI";
-import SERVER_URL from "../server/server";
-import { addMessageAPI, updateClaimAPI } from "../server/allAPI";
+import { useContext, useMemo, useState } from "react";
+import { Link } from "react-router-dom";
+import { Button, Card, Modal, Form, Spinner } from "react-bootstrap";
 import { toast } from "react-toastify";
-const userDefaultImg =
-  "https://img.freepik.com/premium-vector/minimalist-user-vector-icon-illustration_547110-2552.jpg";
+import UserHeader from "./UserHeader";
+import { userContext } from "../context/userContext";
+import { updateClaimAPI } from "../server/allAPI";
+import SERVER_URL from "../server/server";
 
-const MyClaims = () => {
-  const [selectedField, setSelectedField] = useState("myclaim");
+const headers = () => ({
+  authorization: `Bearer ${sessionStorage.getItem("token")}`,
+});
+const approved = new Set(["approved", "handover_pending"]);
+const statusStyle = (status) =>
+  approved.has(status)
+    ? "success"
+    : status === "rejected" || status === "cancelled" || status === "revoked"
+      ? "secondary"
+      : status === "returned"
+        ? "primary"
+        : "warning";
+
+export default function MyClaims() {
   const { user, allClaims, fetchAllClaims, loading } = useContext(userContext);
-  const [loadingStatus, setLoadingStatus] = useState("");
-  const [claimUser, setClaimUser] = useState({});
-
-  const [show, setShow] = useState(false);
-
-  const handleClose = () => {
-    setShow(false);
-    setClaimUser(null);
-  };
-  const handleShow = (user) => {
-    setShow(true);
-    setClaimUser(user);
-  };
-
-  // console.log(allClaims)
-  const receivedClaims = allClaims
-    .filter((c) => c.postId?.postedBy == user._id)
-    .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
-
-  // console.log(receivedClaims);
-  const [currentPage, setCurrentPage] = useState(1);
-  const rowsPerPage = 6;
-  const indexOfLastRow = currentPage * rowsPerPage;
-  const indexOfFirstRow = indexOfLastRow - rowsPerPage;
-  const currentReceived = receivedClaims.slice(indexOfFirstRow, indexOfLastRow);
-  const totalPages = Array.from(
-    { length: Math.ceil(receivedClaims.length / rowsPerPage) },
-    (_, i) => i + 1
+  const [tab, setTab] = useState("submitted");
+  const [busy, setBusy] = useState("");
+  const [dialog, setDialog] = useState(null);
+  const [reason, setReason] = useState("");
+  const submitted = useMemo(
+    () =>
+      allClaims.filter(
+        (claim) =>
+          String(claim.claimerId?._id || claim.claimerId) === String(user?._id),
+      ),
+    [allClaims, user?._id],
   );
-
-  const handleUpdate = async (claim, action) => {
-    setLoadingStatus(action);
-    let reqBody = {};
-    if (action === "approved") {
-      reqBody["status"] = "approved";
-    } else {
-      reqBody["status"] = "rejected";
-    }
-    // console.log(reqBody, claim);
+  const received = useMemo(
+    () =>
+      allClaims.filter(
+        (claim) =>
+          String(claim.postId?.postedBy?._id || claim.postId?.postedBy) ===
+          String(user?._id),
+      ),
+    [allClaims, user?._id],
+  );
+  const run = async (claim, action, why = "") => {
+    setBusy(claim._id);
     try {
-      const token = sessionStorage.getItem("token");
-      let reqHeader = {};
-      if (token) {
-        reqHeader = {
-          authorization: `Bearer ${token}`,
-        };
-      }
-      const res = await updateClaimAPI(claim._id, reqBody, reqHeader);
-      console.log(res);
-      toast.success(`successfully ${res.data.updatedClaim.status}`);
-      fetchAllClaims();
-      const reqBody1 = {
-        receiverId: res.data.updatedClaim.claimerId,
-        title: `claim ${res.data.updatedClaim.status} ${
-          res.data.updatedClaim.status === "rejected" ? "❌" : "✅"
-        }`,
-        text: `your claim for ${claim.postId.title} was ${res.data.updatedClaim.status}`,
-        type: "claimUpdate",
-        postId: claim.postId,
-      };
-
-      // we need to pass email username and profile pic as message
-      if (action === "approved") {
-        reqBody1["email"] = res.data.updatedClaim.postId.postedBy.email;
-        reqBody1["username"] = res.data.updatedClaim.postId.postedBy.username;
-        reqBody1["profilePic"] =
-          res.data.updatedClaim.postId.postedBy.profilePic;
-      }
-      const msgRes = await addMessageAPI(reqBody1, reqHeader);
-      toast.info("successfully sented message");
-      // console.log(msgRes);
-      setLoadingStatus("");
+      await updateClaimAPI(claim._id, { action, reason: why }, headers());
+      toast.success(
+        action === "switch"
+          ? "Approved claim changed"
+          : `Claim ${action === "approve" ? "approved" : action === "reject" ? "rejected" : action === "cancel" ? "cancelled" : action}`,
+      );
+      setDialog(null);
+      setReason("");
+      await fetchAllClaims();
     } catch (error) {
-      setLoadingStatus("");
-      console.log("error to update claim : ", error);
+      toast.error(error.response?.data?.message || "Could not update claim");
+    } finally {
+      setBusy("");
     }
   };
-  return (
-    <div className="commonBg pb-4">
-      <UserHeader />
-      {/* claim buttons */}
-      <div className="my-3 ms-5 gap-3 d-flex">
-        <button
-          onClick={() => setSelectedField("myclaim")}
-          className={`btn btn-outline-warning px-4  bg-${
-            selectedField == "myclaim" ? "warning" : "white"
-          } text-${selectedField == "myclaim" ? "white" : "dark"}`}
-        >
-          My Claims
-        </button>
-        <button
-          onClick={() => setSelectedField("received")}
-          className={`btn btn-outline-primary 
-            bg-${selectedField == "received" ? "primary" : "white"} text-${
-            selectedField == "received" ? "white" : "dark"
-          }`}
-        >
-          Received Claims
-        </button>
-      </div>
-
-      {/* my claims */}
-      {selectedField == "myclaim" && (
-        <div className="d-flex flex-wrap gap-3 mx-5">
-          {loading ? (
-            <div className="d-flex justify-content-center w-100 h-100 align-items-center mt-5">
-              <Spinner animation="border" variant="primary" />
+  const decide = (claim, action) => {
+    setDialog({ claim, action });
+    setReason("");
+  };
+  const currentRows = tab === "submitted" ? submitted : received;
+  const renderClaim = (claim, ownerView) => {
+    const existingApproved = received.find(
+      (other) =>
+        String(other.postId?._id) === String(claim.postId?._id) &&
+        approved.has(other.status),
+    );
+    const canSwitch =
+      ownerView &&
+      claim.status === "pending" &&
+      existingApproved &&
+      String(existingApproved._id) !== String(claim._id);
+    return (
+      <Card key={claim._id} className="h-100 shadow-sm">
+        <Card.Body>
+          <div className="d-flex gap-3">
+            <img
+              src={
+                claim.postId?.postImage
+                  ? `${SERVER_URL}/uploads/${claim.postId.postImage}`
+                  : ""
+              }
+              alt=""
+              width="76"
+              height="76"
+              className="rounded object-fit-cover"
+            />
+            <div className="min-width-0">
+              <Card.Title>
+                {claim.postId?.title || "Unavailable report"}
+              </Card.Title>
+              <div className="small text-muted">
+                {claim.postId?.location} · Submitted{" "}
+                {new Date(claim.createdAt).toLocaleDateString()}
+              </div>
             </div>
-          ) : allClaims.filter((c) => c.claimerId._id == user._id).length > 0 ? (
-            allClaims
-              .filter((c) => c.claimerId._id == user._id)
-              .map((claim) => (
-                <Card
-                  key={claim._id}
-                  style={{ width: "17rem", minHeight: "rem" }}
-                >
-                  {claim.postId.status == "removed" && (
-                    <div className="d-flex justify-content-end pe-3 pt-2">
-                      <span className="bg-danger text-light text-center rounded-3 p-1 fw-bold w-50">
-                        Removed
-                      </span>
-                    </div>
-                  )}
-                  <Card.Img
-                    className="p-3"
-                    style={{ overflow: "hidden" }}
-                    variant="top"
-                    width={150}
-                    height={200}
-                    src={`${SERVER_URL}/uploads/${claim.postId.postImage}`}
-                    alt="post img"
-                  />
-                  <Card.Body
-                    style={{
-                      textDecoration:
-                        claim.postId.status == "removed"
-                          ? "line-through"
-                          : "none",
-                    }}
-                  >
-                    <Card.Title>{claim.postId.title}</Card.Title>
-                    <Card.Text>
-                      <strong>Location:</strong> {claim.postId.location},{" "}
-                      {/* {claim.post.location.state}  */}
-                      <br />
-                      <strong>Message:</strong> {claim.message}
-                      <br />
-                      <strong>Status:</strong>{" "}
-                      <span
-                        className={
-                          claim.status === "pending"
-                            ? "text-warning"
-                            : claim.status === "approved"
-                            ? "text-success"
-                            : "text-danger"
-                        }
-                        style={{ fontWeight: "bold" }}
-                      >
-                        {claim.status}
-                      </span>
-                    </Card.Text>
-                    {/* <Button style={{}} className="bg-info " variant="primary">
-                    View Post
-                  </Button> */}
-                  </Card.Body>
-                </Card>
-              ))
-          ) : (
-            <div className="w-100">
-              {loading ? (
-                <div className="d-flex justify-content-center w-100 h-100 align-items-center mt-5">
-                  <Spinner animation="border" variant="primary" />
-                </div>
-              ) : (
-                <h3 className="text-center">No claims requested</h3>
+          </div>
+          <p className="mt-3 mb-1">
+            <strong>
+              {ownerView
+                ? `Claim from ${claim.claimerId?.username || "community member"}`
+                : "Your claim"}
+            </strong>
+          </p>
+          <p className="mb-2">{claim.message}</p>
+          {ownerView && claim.verificationAnswers && (
+            <div className="alert alert-info py-2">
+              <strong>Private verification answers</strong>
+              <p className="mb-0 mt-1">{claim.verificationAnswers}</p>
+              {claim.evidence?.length > 0 && (
+                <ul className="mb-0 mt-2">
+                  {claim.evidence.map((entry, index) => (
+                    <li key={`${index}-${entry}`}>{entry}</li>
+                  ))}
+                </ul>
               )}
             </div>
           )}
+          <span className={`badge text-bg-${statusStyle(claim.status)}`}>
+            {claim.status?.replaceAll("_", " ")}
+          </span>
+          {claim.decisionReason && (
+            <div className="small mt-2">
+              <strong>Decision note:</strong> {claim.decisionReason}
+            </div>
+          )}
+          {approved.has(claim.status) && (
+            <div className="small mt-2">
+              Handoff:{" "}
+              {claim.handoff?.status?.replaceAll("_", " ") || "Not started"}
+            </div>
+          )}
+        </Card.Body>
+        <Card.Footer className="d-flex flex-wrap gap-2">
+          {ownerView && claim.status === "pending" && (
+            <>
+              <Button
+                disabled={Boolean(busy)}
+                onClick={() => decide(claim, "approve")}
+              >
+                {busy === claim._id ? <Spinner size="sm" /> : "Approve claim"}
+              </Button>
+              <Button
+                variant="outline-danger"
+                disabled={Boolean(busy)}
+                onClick={() => decide(claim, "reject")}
+              >
+                Reject
+              </Button>
+            </>
+          )}
+          {canSwitch && (
+            <Button
+              variant="warning"
+              disabled={Boolean(busy)}
+              onClick={() => decide(claim, "switch")}
+            >
+              Change approved claim
+            </Button>
+          )}
+          {!ownerView && claim.status === "pending" && (
+            <Button
+              variant="outline-secondary"
+              disabled={Boolean(busy)}
+              onClick={() => run(claim, "cancel")}
+            >
+              Withdraw claim
+            </Button>
+          )}
+          {claim.conversationId && (
+            <Link
+              className={`btn ${claim.conversationReadOnlyAt ? "btn-outline-secondary" : "btn-primary"}`}
+              to={`/conversations/${claim.conversationId}`}
+            >
+              {claim.conversationReadOnlyAt
+                ? "View conversation history"
+                : "Open conversation and handoff"}
+            </Link>
+          )}
+        </Card.Footer>
+      </Card>
+    );
+  };
+  return (
+    <>
+      <UserHeader />
+      <main className="page-shell py-4">
+        <h1 className="page-heading">Claims</h1>
+        <p className="page-subtitle">
+          Review ownership claims and coordinate item returns privately.
+        </p>
+        <div className="d-flex gap-2 mb-4 flex-wrap">
+          <Button
+            variant={tab === "submitted" ? "primary" : "outline-primary"}
+            onClick={() => setTab("submitted")}
+          >
+            My claims
+          </Button>
+          <Button
+            variant={tab === "received" ? "primary" : "outline-primary"}
+            onClick={() => setTab("received")}
+          >
+            Received claims
+          </Button>
         </div>
-      )}
-
-      {/* received claims */}
-      {selectedField == "received" && receivedClaims.length > 0 && (
-        <div className="overflow-auto ">
-          <Table
-            className="container"
-            // style={{ overflow: "hidden" }}
-            striped
-            bordered
-            hover
-            responsive
-            size="sm"
-          >
-            <thead>
-              <tr>
-                <th>#</th>
-                <th>Title</th>
-                <th>Claimer</th>
-                <th>Message</th>
-                <th>Date</th>
-                <th>Status</th>
-                <th>Action</th>
-              </tr>
-            </thead>
-            <tbody>
-              {currentReceived.map((claim, ind) => (
-                <tr key={claim._id}>
-                  <td>{ind + 1}</td>
-                  <td>
-                    {claim.postId.status !== "removed" ? (
-                      <span>{claim?.postId?.title}</span>
-                    ) : (
-                      "---"
-                    )}
-                  </td>
-                  <td>
-                    {claim.postId.status !== "removed" ? (
-                      <span>
-                        {claim?.claimerId.username}
-                        <i
-                          onClick={() => handleShow(claim.claimerId)}
-                          className="ms-1"
-                          style={{ cursor: "pointer" }}
-                        >
-                          👀
-                        </i>
-                      </span>
-                    ) : (
-                      "---"
-                    )}
-                  </td>
-                  <td>
-                    {claim.postId.status !== "removed" ? (
-                      claim?.message
-                    ) : (
-                      <span className="fw-bold">
-                        This Post is removed by admin
-                      </span>
-                    )}{" "}
-                  </td>
-                  <td>
-                    {claim.postId.status !== "removed"
-                      ? claim?.createdAt.split("T")[0]
-                      : "---"}
-                  </td>
-                  <td
-                    className={
-                      claim.status === "pending"
-                        ? "text-warning"
-                        : claim.status === "approved"
-                        ? "text-success"
-                        : "text-danger"
-                    }
-                  >
-                    {claim.postId.status !== "removed" ? claim?.status : "---"}
-                  </td>
-                  {claim?.status === "pending" &&
-                  claim.postId.status !== "removed" ? (
-                    <td className="d-flex flex-wrap gap-2">
-                      <div className="d-flex gap-2">
-                        {loadingStatus === "approved" ? (
-                          <Spinner animation="border" variant="primary" />
-                        ) : (
-                          <button
-                            onClick={() => handleUpdate(claim, "approved")}
-                            className="btn btn-outline-success"
-                          >
-                            Approve
-                          </button>
-                        )}
-                        {loadingStatus === "rejected" ? (
-                          <Spinner animation="border" variant="primary" />
-                        ) : (
-                          <button
-                            onClick={() => handleUpdate(claim, "rejected")}
-                            className="btn btn-outline-danger"
-                          >
-                            Reject
-                          </button>
-                        )}
-                      </div>
-                    </td>
-                  ) : (
-                    <td>
-                      <span className="text-center">Action Taken</span>
-                    </td>
-                  )}
-                </tr>
-              ))}
-            </tbody>
-          </Table>
-          <div
-            className="d-flex justify-content-center mb-3"
-            style={{ marginTop: "10px" }}
-          >
-            <button
-              className="btn btn-outline-primary"
-              disabled={currentPage === 1}
-              onClick={() => setCurrentPage((prev) => prev - 1)}
-            >
-              <i className="fa-solid fa-arrow-left"></i>
-            </button>
-            <span style={{ margin: "0 10px" }}>
-              <div className="d-none d-sm-flex gap-2">
-                {totalPages.map((page) => (
-                  <div
-                    key={page}
-                    onClick={() => setCurrentPage(page)}
-                    className={`btn ${
-                      currentPage == page
-                        ? "btn-primary"
-                        : "btn-outline-primary"
-                    }  `}
-                  >
-                    {page}
-                  </div>
-                ))}
-              </div>
-              <div className="d-flex d-sm-none btn btn-primary">
-                {currentPage}
-              </div>
-            </span>
-            <button
-              className="btn btn-outline-primary"
-              disabled={currentPage === totalPages.length}
-              onClick={() => setCurrentPage((prev) => prev + 1)}
-            >
-              <i className="fa-solid fa-arrow-right"></i>
-            </button>
+        {loading ? (
+          <div className="text-center p-5">
+            <Spinner />
           </div>
-        </div>
-      )}
-
-      {selectedField == "received" && receivedClaims.length == 0 && (
-        <div className="w-100">
-          <h3 className="text-center">No claims received</h3>
-        </div>
-      )}
-
-      
-      <Modal show={show} onHide={handleClose}>
+        ) : (
+          <div className="row g-3">
+            {currentRows.map((claim) => (
+              <div className="col-md-6" key={claim._id}>
+                {renderClaim(claim, tab === "received")}
+              </div>
+            ))}
+            {currentRows.length === 0 && (
+              <div className="empty-state">
+                {tab === "submitted"
+                  ? "You have not submitted any claims."
+                  : "No one has claimed your found items yet."}
+              </div>
+            )}
+          </div>
+        )}
+      </main>
+      <Modal
+        show={Boolean(dialog)}
+        onHide={() => !busy && setDialog(null)}
+        centered
+      >
         <Modal.Header closeButton>
-          <Modal.Title>Modal heading</Modal.Title>
+          <Modal.Title>
+            {dialog?.action === "switch"
+              ? "Change approved claim?"
+              : dialog?.action === "approve"
+                ? "Approve this claim?"
+                : "Reject this claim?"}
+          </Modal.Title>
         </Modal.Header>
         <Modal.Body>
-          <div className="d-flex justify-content-center ">
-            <img
-              src={
-                claimUser?.profilePic?.startsWith("http")
-                  ? claimUser?.profilePic
-                  : claimUser?.profilePic?`${SERVER_URL}/uploads/${claimUser.profilePic}`
-                  : userDefaultImg
-              }
-              width={200}
-              height={200}
-              className="rounded-3"
-              alt="User Image"
-            />
-          </div>
-          <h5 className="text-center my-3">
-            Username : <strong>{claimUser?.username}</strong>{" "}
-          </h5>
-          <h5 className="text-center my-3">
-            Email : <strong>{claimUser?.email}</strong>{" "}
-          </h5>
-          <h5 className="text-center my-3">
-            Joined At :{" "}
-            <strong>
-              {new Date(claimUser?.createdAt).toLocaleDateString()}
-            </strong>{" "}
-          </h5>
+          {dialog?.action === "switch" ? (
+            <p>
+              The current claimant will lose approval and their conversation
+              will become read-only. Any handoff that has not reached physical
+              return will be cancelled. The previous message history is
+              preserved. Explain why you are changing the decision.
+            </p>
+          ) : dialog?.action === "approve" ? (
+            <p>
+              Approval opens a private conversation with the claimant so you can
+              coordinate a safe return. The item is not marked returned until
+              both parties confirm the handoff.
+            </p>
+          ) : (
+            <p>
+              The claimant will be notified. Give a brief reason so they
+              understand the decision.
+            </p>
+          )}
+          {dialog?.action !== "approve" && (
+            <>
+              <Form.Label htmlFor="claim-decision-reason">
+                Reason (required)
+              </Form.Label>
+              <Form.Control
+                id="claim-decision-reason"
+                as="textarea"
+                rows={3}
+                maxLength={1000}
+                value={reason}
+                onChange={(event) => setReason(event.target.value)}
+              />{" "}
+            </>
+          )}
         </Modal.Body>
         <Modal.Footer>
-          <Button variant="danger" onClick={handleClose}>
-            Close
+          <Button
+            variant="outline-secondary"
+            onClick={() => setDialog(null)}
+            disabled={Boolean(busy)}
+          >
+            Cancel
           </Button>
-          {/* <Button variant="primary" onClick={handleClose}>
-            Save Changes
-          </Button> */}
+          <Button
+            variant={
+              dialog?.action === "switch"
+                ? "warning"
+                : dialog?.action === "approve"
+                  ? "primary"
+                  : "danger"
+            }
+            disabled={
+              (dialog?.action !== "approve" && !reason.trim()) || Boolean(busy)
+            }
+            onClick={() => run(dialog.claim, dialog.action, reason.trim())}
+          >
+            {busy ? (
+              <Spinner size="sm" />
+            ) : dialog?.action === "switch" ? (
+              "Confirm change"
+            ) : dialog?.action === "approve" ? (
+              "Approve claim"
+            ) : (
+              "Reject claim"
+            )}
+          </Button>
         </Modal.Footer>
       </Modal>
-    </div>
+    </>
   );
-};
-
-export default MyClaims;
+}

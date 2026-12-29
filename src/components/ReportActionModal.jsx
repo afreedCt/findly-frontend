@@ -11,7 +11,6 @@ import GuestPageCards from "./GuestPageCards";
 import SERVER_URL from "../server/server";
 import SwipeButton from "./SwipeButton";
 import {
-  addMessageAPI,
   blockUserAPI,
   createWarningAPI,
   deletePostAPI,
@@ -20,7 +19,6 @@ import {
   updateReportAPI,
 } from "../server/allAPI";
 import { toast } from "react-toastify";
-import { title } from "framer-motion/client";
 const userDefaultImg =
   "https://img.freepik.com/premium-vector/minimalist-user-vector-icon-illustration_547110-2552.jpg";
 
@@ -41,8 +39,6 @@ const ReportActionModal = ({ getAllReports, report }) => {
     setShow(false);
   };
 
-  console.log(report);
-
   const handleDismiss = async () => {
     setDismissLoading(true);
     if (token) {
@@ -56,7 +52,7 @@ const ReportActionModal = ({ getAllReports, report }) => {
           title: "Report Dismissed ❌",
           text: `Your ${report.type} report dismissed by admin `,
         };
-        const msgRes = await dismissMessageAPI(msgBody, reqHeader);
+        await dismissMessageAPI(msgBody, reqHeader);
         // console.log(msgRes)
         handleClose();
         toast.success(res.data.message);
@@ -75,14 +71,10 @@ const ReportActionModal = ({ getAllReports, report }) => {
         const res = await blockUserAPI(
           report.reportedUser._id,
           { isActive: false },
-          reqHeader
+          reqHeader,
         );
         if (res) {
-          const reportRes = await updateReportAPI(
-            report._id,
-            { status: "baned" },
-            reqHeader
-          );
+          await updateReportAPI(report._id, { status: "baned" }, reqHeader);
           // console.log(reportRes)
           const receiverBody = {
             receiverId: report.reportedBy._id,
@@ -97,8 +89,8 @@ const ReportActionModal = ({ getAllReports, report }) => {
             type: "report",
           };
 
-          const receiverRes = await dismissMessageAPI(receiverBody, reqHeader);
-          const senderRes = await dismissMessageAPI(senderBody, reqHeader);
+          await dismissMessageAPI(receiverBody, reqHeader);
+          await dismissMessageAPI(senderBody, reqHeader);
           // console.log(receiverRes);
           // console.log(senderRes);
         }
@@ -122,11 +114,7 @@ const ReportActionModal = ({ getAllReports, report }) => {
         const res = await deletePostAPI(report.reportedPost._id, reqHeader);
         console.log(res);
         if (res) {
-          const reportRes = await updateReportAPI(
-            report._id,
-            { status: "deleted" },
-            reqHeader
-          );
+          await updateReportAPI(report._id, { status: "deleted" }, reqHeader);
           // console.log("res", reportRes);
           const receiverBody = {
             receiverId: report.reportedBy._id,
@@ -143,8 +131,8 @@ const ReportActionModal = ({ getAllReports, report }) => {
             // postId:report.reportedPost._id
           };
 
-          const receiverRes = await dismissMessageAPI(receiverBody, reqHeader);
-          const senderRes = await dismissMessageAPI(senderBody, reqHeader);
+          await dismissMessageAPI(receiverBody, reqHeader);
+          await dismissMessageAPI(senderBody, reqHeader);
 
           // console.log("res",receiverRes,"send",senderRes)
         }
@@ -170,12 +158,8 @@ const ReportActionModal = ({ getAllReports, report }) => {
       };
       try {
         const res = await createWarningAPI(reqBody, reqHeader);
-        console.log(res) 
-        const reportRes = await updateReportAPI(
-            report._id,
-            { status: "warned" },
-            reqHeader
-          );
+        console.log(res);
+        await updateReportAPI(report._id, { status: "warned" }, reqHeader);
         const receiverBody = {
           receiverId: report.reportedBy._id,
           title: "Thanks for your report",
@@ -189,8 +173,8 @@ const ReportActionModal = ({ getAllReports, report }) => {
           type: "report",
         };
 
-        const receiverRes = await dismissMessageAPI(receiverBody, reqHeader);
-        const senderRes = await dismissMessageAPI(senderBody, reqHeader);
+        await dismissMessageAPI(receiverBody, reqHeader);
+        await dismissMessageAPI(senderBody, reqHeader);
         handleClose();
         getAllReports();
         toast.success("successfully warned the user");
@@ -283,8 +267,8 @@ const ReportActionModal = ({ getAllReports, report }) => {
                     report.reportedUser.profilePic.startsWith("http")
                       ? report.reportedUser.profilePic
                       : report.reportedUser.profilePic
-                      ? `${SERVER_URL}/uploads/${report.reportedUser?.profilePic}`
-                      : userDefaultImg
+                        ? `${SERVER_URL}/uploads/${report.reportedUser?.profilePic}`
+                        : userDefaultImg
                   }
                   alt={report?.reportedUser.username}
                 />
@@ -318,18 +302,18 @@ const ReportActionModal = ({ getAllReports, report }) => {
                   </Card.Text>
                   {/* <Card.Text> */}
                   {/* <SwipeButton user={report?.reportedUser} /> */}
-                  {
-                    loading?
-                    <div className="d-flex justify-content-center"><Spinner animation="border" variant="primary" /></div>
-                    :
-                  <button
-                    onClick={handleReportBan}
-                    className="btn btn-success w-100 mt-3 rounded-5"
-                  >
-                    Ban
-                  </button>
-
-                  }
+                  {loading ? (
+                    <div className="d-flex justify-content-center">
+                      <Spinner animation="border" variant="primary" />
+                    </div>
+                  ) : (
+                    <button
+                      onClick={handleReportBan}
+                      className="btn btn-success w-100 mt-3 rounded-5"
+                    >
+                      Ban
+                    </button>
+                  )}
                   {/* </Card.Text> */}
                 </Card.Body>
               </Card>
@@ -345,16 +329,19 @@ const ReportActionModal = ({ getAllReports, report }) => {
             cancel
           </Button>
 
-          {
-            dismissLoading?
-            <div className="d-flex justify-content-center"><Spinner animation="border" variant="primary" /></div>
-            :<Button
-            onClick={handleDismiss}
-            className="btn btn-outline-primary"
-            variant=""
-          >
-            Dismiss
-          </Button>}
+          {dismissLoading ? (
+            <div className="d-flex justify-content-center">
+              <Spinner animation="border" variant="primary" />
+            </div>
+          ) : (
+            <Button
+              onClick={handleDismiss}
+              className="btn btn-outline-primary"
+              variant=""
+            >
+              Dismiss
+            </Button>
+          )}
         </Modal.Footer>
       </Modal>
     </div>

@@ -6,7 +6,7 @@ import FloatingLabel from "react-bootstrap/FloatingLabel";
 import Form from "react-bootstrap/Form";
 import uploadImage from "../assets/image-upload.png";
 import { toast } from "react-toastify";
-import { userContext } from "../context/ContextAPI";
+import { userContext } from "../context/userContext";
 import SERVER_URL from "../server/server";
 import { updatePostAPI } from "../server/allAPI";
 import { Spinner } from "react-bootstrap";
@@ -23,10 +23,15 @@ const EditPostModal = ({ post }) => {
       title: post?.title,
       description: post?.description,
       location: post?.location,
-      date:post.date.split("T")[0]
+      date: post.date?.split("T")[0] || "",
+      category: post.category || "Other",
+      area: post.area || "",
+      venue: post.venue || "",
+      timeRange: post.timeRange || "",
+      characteristics: post.characteristics || "",
     });
   };
-  const { user, fetchAllPosts ,loading} = useContext(userContext);
+  const { fetchAllPosts, loading } = useContext(userContext);
 
   const [postDetails, setPostDetails] = useState({
     type: post?.type,
@@ -34,7 +39,12 @@ const EditPostModal = ({ post }) => {
     title: post?.title,
     description: post?.description,
     location: post?.location,
-    date: post?.date.split("T")[0],
+    date: post?.date?.split("T")[0] || "",
+    category: post?.category || "Other",
+    area: post?.area || "",
+    venue: post?.venue || "",
+    timeRange: post?.timeRange || "",
+    characteristics: post?.characteristics || "",
   });
   const handleClose = () => {
     setShow(false);
@@ -45,6 +55,11 @@ const EditPostModal = ({ post }) => {
       description: post?.description,
       location: post?.location,
       date: post?.date?.split("T")[0],
+      category: post.category || "Other",
+      area: post.area || "",
+      venue: post.venue || "",
+      timeRange: post.timeRange || "",
+      characteristics: post.characteristics || "",
     });
     setPreviewImg("");
   };
@@ -59,7 +74,7 @@ const EditPostModal = ({ post }) => {
   }, [postDetails.image]);
 
   const handleUpdatePost = async () => {
-    const { title, type, description, location, date ,image } = postDetails;
+    const { title, type, description, location, date, image } = postDetails;
     if (title && type && description && location && date) {
       const reqBody = new FormData();
       previewImg
@@ -70,6 +85,9 @@ const EditPostModal = ({ post }) => {
       reqBody.append("location", location);
       reqBody.append("type", type);
       reqBody.append("date", date);
+      ["category", "area", "venue", "timeRange", "characteristics"].forEach(
+        (key) => reqBody.append(key, postDetails[key] || ""),
+      );
 
       const token = sessionStorage.getItem("token");
       let reqHeader = {};
@@ -128,7 +146,9 @@ const EditPostModal = ({ post }) => {
                   width={150}
                   height={150}
                   src={
-                    `${SERVER_URL}/uploads/${post?.postImage}` || uploadImage
+                    post?.postImage
+                      ? `${SERVER_URL}/uploads/${post.postImage}`
+                      : uploadImage
                   }
                   alt="upload image"
                 />
@@ -230,20 +250,112 @@ const EditPostModal = ({ post }) => {
                 placeholder="enter descrition"
               />
             </FloatingLabel>
+            <div className="row g-3">
+              <div className="col-sm-4">
+                <label className="form-label" htmlFor="edit-category">
+                  Category
+                </label>
+                <select
+                  id="edit-category"
+                  className="form-select"
+                  value={postDetails.category}
+                  onChange={(e) =>
+                    setPostDetails({ ...postDetails, category: e.target.value })
+                  }
+                >
+                  {[
+                    "Electronics",
+                    "Documents",
+                    "Accessories",
+                    "Wallets and bags",
+                    "Clothing",
+                    "Keys",
+                    "Pets",
+                    "Vehicles",
+                    "Other",
+                  ].map((value) => (
+                    <option key={value}>{value}</option>
+                  ))}
+                </select>
+              </div>
+              <div className="col-sm-4">
+                <label className="form-label" htmlFor="edit-area">
+                  Area
+                </label>
+                <input
+                  id="edit-area"
+                  className="form-control"
+                  value={postDetails.area}
+                  onChange={(e) =>
+                    setPostDetails({ ...postDetails, area: e.target.value })
+                  }
+                />
+              </div>
+              <div className="col-sm-4">
+                <label className="form-label" htmlFor="edit-venue">
+                  Venue
+                </label>
+                <input
+                  id="edit-venue"
+                  className="form-control"
+                  value={postDetails.venue}
+                  onChange={(e) =>
+                    setPostDetails({ ...postDetails, venue: e.target.value })
+                  }
+                />
+              </div>
+            </div>
+            <div className="row g-3">
+              <div className="col-sm-6">
+                <label className="form-label" htmlFor="edit-time">
+                  Approximate time
+                </label>
+                <input
+                  id="edit-time"
+                  className="form-control"
+                  value={postDetails.timeRange}
+                  onChange={(e) =>
+                    setPostDetails({
+                      ...postDetails,
+                      timeRange: e.target.value,
+                    })
+                  }
+                />
+              </div>
+              {postDetails.type === "found" && (
+                <div className="col-sm-6">
+                  <label className="form-label" htmlFor="edit-private">
+                    Private verification details
+                  </label>
+                  <textarea
+                    id="edit-private"
+                    className="form-control"
+                    value={postDetails.characteristics}
+                    onChange={(e) =>
+                      setPostDetails({
+                        ...postDetails,
+                        characteristics: e.target.value,
+                      })
+                    }
+                  />
+                </div>
+              )}
+            </div>
           </form>
         </Modal.Body>
         <Modal.Footer>
           <Button variant="secondary" onClick={handleClose}>
             cancel
           </Button>
-          {
-            loading?
-            <div className="d-flex justify-content-center"><Spinner animation="border" variant="primary" /></div>
-            :
-          <Button variant="primary" onClick={handleUpdatePost}>
-            Update
-          </Button>
-          }
+          {loading ? (
+            <div className="d-flex justify-content-center">
+              <Spinner animation="border" variant="primary" />
+            </div>
+          ) : (
+            <Button variant="primary" onClick={handleUpdatePost}>
+              Update
+            </Button>
+          )}
         </Modal.Footer>
       </Modal>
     </div>

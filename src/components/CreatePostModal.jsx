@@ -1,232 +1,292 @@
-import React, { useContext, useEffect } from "react";
-import { useState } from "react";
-import Button from "react-bootstrap/Button";
-import Modal from "react-bootstrap/Modal";
-import FloatingLabel from "react-bootstrap/FloatingLabel";
-import Form from "react-bootstrap/Form";
-import uploadImage from "../assets/image-upload.png";
+import { useContext, useEffect, useRef, useState } from "react";
+import { Button, Form, Modal, Spinner } from "react-bootstrap";
 import { toast } from "react-toastify";
 import { addPostAPI } from "../server/allAPI";
-import { userContext } from "../context/ContextAPI";
-import { Spinner } from "react-bootstrap";
+import { userContext } from "../context/userContext";
+import placeholder from "../assets/image-upload.png";
 
-const CreatePostModal = () => {
+const blank = {
+  type: "lost",
+  category: "Other",
+  title: "",
+  description: "",
+  location: "",
+  area: "",
+  venue: "",
+  date: "",
+  timeRange: "",
+  characteristics: "",
+  image: null,
+};
+const categories = [
+  "Electronics",
+  "Documents",
+  "Accessories",
+  "Wallets and bags",
+  "Clothing",
+  "Keys",
+  "Pets",
+  "Vehicles",
+  "Other",
+];
+
+export default function CreatePostModal() {
   const [show, setShow] = useState(false);
-  const [loading,setLoading]=useState(false)
-
-  const handleShow = () => setShow(true);
-  const {fetchAllPosts}=useContext(userContext)
-  const today = new Date().toISOString().split("T")[0];
-
-  const [postDetails, setPostDetails] = useState({
-    type: "lost",
-    image: "",
-    title: "",
-    description: "",
-    location: "",
-    date:""
-  });
-  const handleClose = () => {
-    setShow(false);
-    setPostDetails({
-      type: "lost",
-      image: "",
-      title: "",
-      description: "",
-      location: "",
-      date:""
-    });
-  };
-  // console.log(postDetails);
-  const [previewImg, setPreviewImg] = useState("");
-  // console.log(previewImg)
-
+  const [form, setForm] = useState(blank);
+  const [preview, setPreview] = useState("");
+  const [loading, setLoading] = useState(false);
+  const photoInput = useRef(null);
+  const { fetchAllPosts } = useContext(userContext);
   useEffect(() => {
-    if (postDetails.image) {
-      setPreviewImg(URL.createObjectURL(postDetails.image));
+    if (!form.image) {
+      setPreview("");
+      return undefined;
     }
-  }, [postDetails.image]);
-
-  const handleCreatePost =async () => {
-    setLoading(true)
-    const { image, title, description, location ,date ,type} = postDetails;
-    if (image && title && description && location && date && type) {
-        const reqBody=new FormData()
-        reqBody.append("postImage",image)
-        reqBody.append("title",title)
-        reqBody.append("description",description)
-        reqBody.append("location",location)
-        reqBody.append("type",type)
-        reqBody.append("date",date)
-
-        const token=sessionStorage.getItem("token")
-        let reqHeader={}
-        if (token) {
-        reqHeader = {
-          "content-type": "multypart/formdata",
-          authorization: `Bearer ${token}`,
-        };
-      }
-
-      try {
-        const res=await addPostAPI(reqBody,reqHeader)
-        // console.log(res)
-        toast.success(res.data.message);
-        handleClose();
-        fetchAllPosts()
-        setLoading(false)
-      } catch (error) {
-        setLoading(false)
-        console.log("error to create a post : ",error)
-      }
-    } else {
-      setLoading(false)
-      toast.warning("please fill all the fields");
+    const url = URL.createObjectURL(form.image);
+    setPreview(url);
+    return () => URL.revokeObjectURL(url);
+  }, [form.image]);
+  const set = (key) => (event) =>
+    setForm((old) => ({ ...old, [key]: event.target.value }));
+  const close = () => {
+    setShow(false);
+    setForm(blank);
+  };
+  const submit = async (event) => {
+    event.preventDefault();
+    if (
+      !form.title.trim() ||
+      !form.description.trim() ||
+      !form.location.trim() ||
+      !form.date ||
+      !form.image
+    )
+      return toast.warning(
+        "Add the item details, approximate date, location, and a photo.",
+      );
+    if (form.type === "found" && !form.characteristics.trim())
+      return toast.warning(
+        "Add at least one private detail that can help verify ownership.",
+      );
+    const body = new FormData();
+    Object.entries(form).forEach(([key, value]) => {
+      if (value !== null && key !== "image") body.append(key, value);
+    });
+    body.append("postImage", form.image);
+    const token = sessionStorage.getItem("token");
+    setLoading(true);
+    try {
+      const response = await addPostAPI(body, {
+        authorization: `Bearer ${token}`,
+      });
+      toast.success(response.data.message || "Report published");
+      close();
+      await fetchAllPosts();
+    } catch (error) {
+      toast.error(
+        error.response?.data?.message || "Could not publish this report",
+      );
+    } finally {
+      setLoading(false);
     }
   };
-
   return (
-    <div>
-      <button
-        // to={"/create-post"}
-        onClick={handleShow}
-        className="btn btn-primary text-decoration-none"
-      >
-        Create Post
-      </button>
+    <>
+      <Button onClick={() => setShow(true)}>Create report</Button>
       <Modal
-        size="lg"
         show={show}
-        onHide={handleClose}
-        backdrop="static"
-        keyboard={false}
+        onHide={close}
+        size="lg"
+        centered
+        scrollable
+        fullscreen="sm-down"
+        dialogClassName="create-post-dialog"
       >
         <Modal.Header closeButton>
-          <Modal.Title>Create Post</Modal.Title>
+          <Modal.Title>Create a lost or found report</Modal.Title>
         </Modal.Header>
-        <Modal.Body>
-          <form className="d-flex flex-column gap-3" action="">
-            <label
-              className="d-flex justify-content-center"
-              style={{ cursor: "pointer" }}
-            >
-                <img className="rounded-4 border"
-                width={150}
-                height={150}
-                src={previewImg || uploadImage}
-                alt="upload image"
-              />
-              <input
-                onChange={(e) =>
-                  setPostDetails({ ...postDetails, image: e.target.files[0] })
-                }
-                type="file"
-                accept="image/*"
-                hidden
-              />
-            </label>
-            <div className="">
-              <label for="exampleSelect1" class="form-label mt-4">
-                post type
-              </label>
-              <div className="row">
-                <div className="col-md-6 mb-3 mb-md-0">
-                  <select
-                  class="form-select p-3 w-100"
-                  id="exampleSelect1"
-                  fdprocessedid="ayn519"
-                  onChange={(e) =>
-                    setPostDetails({ ...postDetails, type: e.target.value })
-                  }
-                >
-                  <option className="p-3" value={"lost"}>
-                    Lost
-                  </option>
-                  <option className="p-3" value={"found"}>
-                    Found
-                  </option>
-                </select>
-                </div>
-
-                <FloatingLabel
-                  controlId="floatingInput2"
-                  label="Date"
-                  className="col-md-6  "
-                >
-                  <Form.Control
-                    onChange={(e) =>
-                      setPostDetails({ ...postDetails, date: e.target.value })
-                    }
-                    type="date"
-                    min={today}
-                    placeholder="enter title"
-                  />
-                </FloatingLabel>
-              </div>
+        <Form onSubmit={submit} className="create-post-form">
+          <Modal.Body className="create-post-body d-grid gap-3">
+            <p className="text-muted mb-0">
+              Public details help the community search. Private details are only
+              shared with the finder reviewing a claim.
+            </p>
+            <div className="row g-3">
+              <Form.Group className="col-sm-6">
+                <Form.Label>Report type</Form.Label>
+                <Form.Select value={form.type} onChange={set("type")}>
+                  <option value="lost">I lost an item</option>
+                  <option value="found">I found an item</option>
+                </Form.Select>
+              </Form.Group>
+              <Form.Group className="col-sm-6">
+                <Form.Label>Category</Form.Label>
+                <Form.Select value={form.category} onChange={set("category")}>
+                  {categories.map((category) => (
+                    <option key={category}>{category}</option>
+                  ))}
+                </Form.Select>
+              </Form.Group>
             </div>
-            <div className="row">
-              <FloatingLabel
-                controlId="floatingInput2"
-                label="title"
-                className="col-md-6 mb-3 mb-md-0"
-              >
+            <div className="row g-3">
+              <Form.Group className="col-sm-6">
+                <Form.Label>Item name</Form.Label>
                 <Form.Control
-                  onChange={(e) =>
-                    setPostDetails({ ...postDetails, title: e.target.value })
-                  }
-                  type="text"
-                  placeholder="enter title"
+                  required
+                  maxLength={120}
+                  value={form.title}
+                  onChange={set("title")}
+                  placeholder="e.g. Black smartphone"
                 />
-              </FloatingLabel>
-
-              <FloatingLabel
-                controlId="floatingInput2"
-                label="locatioin"
-                className="col-md-6"
-              >
+              </Form.Group>
+              <Form.Group className="col-sm-6">
+                <Form.Label>Approximate date</Form.Label>
                 <Form.Control
-                  onChange={(e) =>
-                    setPostDetails({ ...postDetails, location: e.target.value })
-                  }
-                  type="text"
-                  placeholder="enter descrition"
+                  required
+                  type="date"
+                  value={form.date}
+                  onChange={set("date")}
+                  max={new Date().toISOString().slice(0, 10)}
                 />
-              </FloatingLabel>
+              </Form.Group>
             </div>
-            <FloatingLabel
-              controlId="floatingInput2"
-              label="description"
-              className="mb-"
-            >
+            <Form.Group>
+              <Form.Label>Public description</Form.Label>
               <Form.Control
-                onChange={(e) =>
-                  setPostDetails({
-                    ...postDetails,
-                    description: e.target.value,
-                  })
-                }
-                type="text"
-                placeholder="enter descrition"
+                required
+                as="textarea"
+                rows={3}
+                maxLength={2000}
+                value={form.description}
+                onChange={set("description")}
+                placeholder="Describe visible details without revealing private proof."
               />
-            </FloatingLabel>
-          </form>
-        </Modal.Body>
-        <Modal.Footer>
-          <Button variant="secondary" onClick={handleClose}>
-            cancel
-          </Button>
-          {
-            loading?
-            <div className="d-flex justify-content-center"><Spinner animation="border" variant="primary" /></div>
-            :
-          <Button variant="primary" onClick={handleCreatePost}>
-            Create
-          </Button>
-          }
-        </Modal.Footer>
+            </Form.Group>
+            <div className="row g-3">
+              <Form.Group className="col-sm-6">
+                <Form.Label>General location</Form.Label>
+                <Form.Control
+                  required
+                  value={form.location}
+                  onChange={set("location")}
+                  placeholder="Town or neighborhood"
+                />
+              </Form.Group>
+              <Form.Group className="col-sm-6">
+                <Form.Label>Area / locality</Form.Label>
+                <Form.Control value={form.area} onChange={set("area")} />
+              </Form.Group>
+            </div>
+            <div className="row g-3">
+              <Form.Group className="col-sm-6">
+                <Form.Label>Venue</Form.Label>
+                <Form.Control
+                  value={form.venue}
+                  onChange={set("venue")}
+                  placeholder="Station, park, shop…"
+                />
+              </Form.Group>
+              <Form.Group className="col-sm-6">
+                <Form.Label>Approximate time</Form.Label>
+                <Form.Control
+                  value={form.timeRange}
+                  onChange={set("timeRange")}
+                  placeholder="Morning, around 3–5 pm…"
+                />
+              </Form.Group>
+            </div>
+            {form.type === "found" && (
+              <Form.Group>
+                <Form.Label>Private ownership verification details</Form.Label>
+                <Form.Control
+                  required
+                  as="textarea"
+                  rows={3}
+                  maxLength={2000}
+                  value={form.characteristics}
+                  onChange={set("characteristics")}
+                  placeholder="Details only the true owner is likely to know"
+                />
+                <Form.Text>
+                  Only the finder and authorized moderators can review this. It
+                  is never shown publicly.
+                </Form.Text>
+              </Form.Group>
+            )}
+            <Form.Group>
+              <Form.Label>Item photo</Form.Label>
+              <Form.Control
+                ref={photoInput}
+                id="create-post-photo"
+                className="visually-hidden"
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                aria-label="Choose an item photo"
+                onChange={(event) =>
+                  setForm((old) => ({
+                    ...old,
+                    image: event.target.files?.[0] || null,
+                  }))
+                }
+              />
+              <div className="create-photo-row">
+                <button
+                  type="button"
+                  className="create-photo-picker"
+                  onClick={() => photoInput.current?.click()}
+                  aria-label={
+                    form.image
+                      ? "Change selected item photo"
+                      : "Choose an item photo"
+                  }
+                >
+                  {preview ? (
+                    <img src={preview} alt="Selected item preview" />
+                  ) : (
+                    <>
+                      <img src={placeholder} alt="" />
+                      <span>
+                        <i
+                          className="fa-solid fa-cloud-arrow-up me-2"
+                          aria-hidden="true"
+                        ></i>
+                        Click to choose a photo
+                      </span>
+                    </>
+                  )}
+                </button>
+                {preview && (
+                  <Button
+                    variant="outline-secondary"
+                    size="sm"
+                    type="button"
+                    onClick={() => {
+                      setForm((old) => ({ ...old, image: null }));
+                      if (photoInput.current) photoInput.current.value = "";
+                    }}
+                  >
+                    Remove
+                  </Button>
+                )}
+              </div>
+            </Form.Group>
+          </Modal.Body>
+          <Modal.Footer>
+            <Button variant="light" onClick={close}>
+              Cancel
+            </Button>
+            <Button type="submit" disabled={loading}>
+              {loading ? (
+                <>
+                  <Spinner size="sm" /> Publishing…
+                </>
+              ) : (
+                "Publish report"
+              )}
+            </Button>
+          </Modal.Footer>
+        </Form>
       </Modal>
-    </div>
+    </>
   );
-};
-
-export default CreatePostModal;
+}

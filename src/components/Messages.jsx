@@ -1,10 +1,15 @@
 import React, { useEffect } from "react";
 import UserHeader from "./UserHeader";
 import { useState } from "react";
-import { getUserMessageAPI, updateMessageStatusAPI } from "../server/allAPI";
+import {
+  getUserMessageAPI,
+  markAllMessagesReadAPI,
+  updateMessageStatusAPI,
+} from "../server/allAPI";
 import { useContext } from "react";
-import { userContext } from "../context/ContextAPI";
+import { userContext } from "../context/userContext";
 import { Spinner } from "react-bootstrap";
+import { toast } from "react-toastify";
 
 const Messages = () => {
   const [messages, setMessages] = useState([]);
@@ -19,7 +24,7 @@ const Messages = () => {
   const currentMessages = messages.slice(indexOfFirstRow, indexOfLastRow);
   const totalPages = Array.from(
     { length: Math.ceil(messages.length / rowsPerPage) },
-    (_, i) => i + 1
+    (_, i) => i + 1,
   );
 
   useEffect(() => {
@@ -38,7 +43,7 @@ const Messages = () => {
       };
       try {
         const res = await getUserMessageAPI(reqHeader);
-        console.log(res)
+        console.log(res);
         setMessages(res.data.messages);
         setLoading(false);
       } catch (error) {
@@ -48,7 +53,7 @@ const Messages = () => {
     }
   };
   const markAsRead = async (msg) => {
-    if(msg.status==="read") return 
+    if (msg.status === "read") return;
     setLoadingId(msg._id);
     if (msg.status !== "read") {
       try {
@@ -62,9 +67,12 @@ const Messages = () => {
             authorization: `Bearer ${token}`,
           };
           const res = await updateMessageStatusAPI(msg._id, reqBody, reqHeader);
-          const {updatedMessage}=res.data
+          const { updatedMessage } = res.data;
           console.log(updatedMessage);
-          setMessages(prev=>[...prev.filter(item=>item._id!=msg._id),updatedMessage])
+          setMessages((prev) => [
+            ...prev.filter((item) => item._id != msg._id),
+            updatedMessage,
+          ]);
           getMessageCount();
           setLoadingId(null);
         }
@@ -75,6 +83,17 @@ const Messages = () => {
       }
     }
   };
+  const markAllRead = async () => {
+    try {
+      await markAllMessagesReadAPI({
+        authorization: `Bearer ${sessionStorage.getItem("token")}`,
+      });
+      await fetchUserMessages();
+      await getMessageCount();
+    } catch {
+      toast.error("Could not update notifications");
+    }
+  };
   return (
     <div className="commonBg">
       <UserHeader />
@@ -82,6 +101,13 @@ const Messages = () => {
         <div className="mb-4">
           <h3 className="mb-3">📩 Messages </h3>
           <small className="mt-2 ms-2">(click to mark as read) </small>
+          <button
+            type="button"
+            className="btn btn-sm btn-outline-primary ms-3"
+            onClick={markAllRead}
+          >
+            Mark all as read
+          </button>
         </div>
 
         {loading ? (
